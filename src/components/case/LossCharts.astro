@@ -1,5 +1,5 @@
 ---
-/** The training chart we published next to the training run that really happened. */
+/** The training chart I published next to the training run that really happened. */
 import real from '@/data/chessLoss.json';
 
 const W = 460;
@@ -24,7 +24,7 @@ const chart = (raw: number[][]) => {
   return { y, lines: [line(0), line(1)], ends: [end(0), end(1)], last: rows.length };
 };
 const pair = [
-  { title: 'The chart we published', data: chart(drawn) },
+  { title: 'The chart I published', data: chart(drawn) },
   { title: 'The real training run', data: chart(real) },
 ];
 // Keep the two end labels from sitting on each other.
