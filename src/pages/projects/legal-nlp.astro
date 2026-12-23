@@ -8,12 +8,14 @@ import CaseGraph from '@/components/CaseGraph.astro';
     <div>
       <h2 id="graph">Sixty judgments, joined up</h2>
       <p>
-        Small dots are judgments. Dark dots are courts and blue ones are laws. The yellow
-        judgment and its three closest matches all come from the Mumbai High Court and apply
-        Article 14.
+        Small dots are judgments. Dark dots are courts and blue ones are laws. The big yellow
+        judgment is the one being looked up, and the other three are its closest matches in
+        meaning.
       </p>
       <p>
-        You can’t see that by searching for words. It’s in the links between the documents.
+        The dark lines show what they turned out to share. All four come from the Mumbai High
+        Court and apply Article 14. You can look up the rest on the{' '}
+        <a href="/#legal">homepage</a>.
       </p>
     </div>
     <CaseGraph />
@@ -38,7 +40,7 @@ import CaseGraph from '@/components/CaseGraph.astro';
       </li>
       <li>
         <strong>Combine the two</strong>
-        Meaning counts for 60% and connection for 40%, and each result shows both scores.
+        Meaning is meant to count for 60% and connection for 40%. That step doesn’t work yet.
       </li>
     </ol>
   </section>
@@ -46,7 +48,12 @@ import CaseGraph from '@/components/CaseGraph.astro';
   <section aria-labelledby="limits">
     <h2 id="limits">What works and what doesn’t</h2>
     <div>
-      <p>The search works end to end in a small Streamlit app.</p>
+      <p>The search by meaning works end to end in a small Streamlit app.</p>
+      <p>
+        The search by connection doesn’t join up with it. The two sides name the same judgment
+        differently, so no judgment ever gets both scores and the final list is just the two
+        lists mixed together. That turned up while checking this page.
+      </p>
       <p>
         It has only been tested on 60 judgments we generated ourselves. It sorts them into
         criminal, civil and constitutional without a mistake, but generated text is easy to

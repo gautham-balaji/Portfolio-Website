@@ -1,3 +1,4 @@
+import { edges, nodes, radius } from '@/lib/graph';
 import { POOL, SIZE, WIDTH_M, type Land } from '@/lib/valley';
 import { boardPixels } from './chessScene';
 import { knight } from './knight.js';
@@ -16,6 +17,7 @@ export interface Boxes {
   knight: { x: number; y: number; scale: number };
   board: { x: number; y: number; w: number };
   land: { x: number; y: number; scale: number };
+  graph: { x: number; y: number; unit: number };
 }
 
 export interface View {
@@ -27,11 +29,14 @@ export interface View {
   landYaw: number;
   landPitch: number;
   pointer: { x: number; y: number };
+  /** Top edge of the colour coming up from below. */
+  tide: number;
 }
 
 const NAMES = [
   'uBoard', 'uLand', 'uPhoto', 'uFrom', 'uP', 'uIn', 'uT', 'uDpr', 'uKeep', 'uRes', 'uM',
   'uK', 'uKTurn', 'uB', 'uL', 'uLTurn', 'uPool', 'uPoolState', 'uHover',
+  'uG', 'uGLit', 'uTide',
 ] as const; // prettier-ignore
 
 /** Repeatable random numbers, so the knight looks the same on every visit. */
@@ -42,6 +47,56 @@ function dice(seed: number) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+/**
+ * Points for the judgments and the lines between them: x, y and size in the
+ * drawing's own units, then what it is (0 line, 1 judgment, 2 law, 3 court)
+ * times 256 plus which one.
+ */
+function graphPoints(n: number, rnd: () => number) {
+  const out = new Float32Array(n * 4);
+  const pick = (weights: number[]) => {
+    const total = weights.reduce((a, b) => a + b, 0);
+    let sum = 0;
+    const ends = weights.map((w) => (sum += w / total));
+    return () => {
+      const roll = rnd();
+      const k = ends.findIndex((end) => end >= roll);
+      return k < 0 ? ends.length - 1 : k;
+    };
+  };
+  const line = pick(
+    edges.map(([a, b]) => Math.hypot(nodes[a]!.x - nodes[b]!.x, nodes[a]!.y - nodes[b]!.y)),
+  );
+  const dot = pick(nodes.map((d) => radius(d) ** 2));
+  for (let i = 0; i < n; i++) {
+    const onLine = rnd() < 0.5;
+    if (onLine) {
+      const [a, b] = edges[line()]!;
+      const at = rnd();
+      out.set(
+        [
+          nodes[a]!.x + (nodes[b]!.x - nodes[a]!.x) * at,
+          nodes[a]!.y + (nodes[b]!.y - nodes[a]!.y) * at,
+          0.8,
+          0,
+        ],
+        i * 4,
+      );
+    } else {
+      const k = dot();
+      const node = nodes[k]!;
+      const kind = node.kind === 'judgment' ? 1 : node.kind === 'law' ? 2 : 3;
+      const r = (radius(node) - 0.7) * Math.sqrt(rnd());
+      const a = rnd() * 6.2832;
+      out.set(
+        [node.x + r * Math.cos(a), node.y + r * Math.sin(a), 1.25, kind * 256 + k],
+        i * 4,
+      );
+    }
+  }
+  return out;
 }
 
 export async function crowd(canvas: HTMLCanvasElement) {
@@ -88,15 +143,17 @@ export async function crowd(canvas: HTMLCanvasElement) {
     const j = (rnd() * (i + 1)) | 0;
     [shuffled[i], shuffled[j]] = [shuffled[j]!, shuffled[i]!];
   }
-  const data = new Float32Array(N * 12);
+  const data = new Float32Array(N * 16);
+  const web = graphPoints(N, rnd);
   shuffled.forEach((p, slot) => {
     const c = cellOf[p]!;
-    data.set(pos.subarray(p * 3, p * 3 + 3), slot * 12);
-    data.set(nor.subarray(p * 3, p * 3 + 3), slot * 12 + 3);
+    data.set(pos.subarray(p * 3, p * 3 + 3), slot * 16);
+    data.set(nor.subarray(p * 3, p * 3 + 3), slot * 16 + 3);
     data.set(
       [((c % W) + 0.5) / W, (((c / W) | 0) + 0.5) / W, rnd(), rnd(), rnd(), gold[p]!],
-      slot * 12 + 6,
+      slot * 16 + 6,
     );
+    data.set(web.subarray(slot * 4, slot * 4 + 4), slot * 16 + 12);
   });
 
   const program = gl.createProgram();
@@ -124,10 +181,11 @@ export async function crowd(canvas: HTMLCanvasElement) {
     ['aNormal', 3],
     ['aCell', 2],
     ['aSeed', 4],
+    ['aGraph', 4],
   ] as const) {
     const at = gl.getAttribLocation(program, name);
     gl.enableVertexAttribArray(at);
-    gl.vertexAttribPointer(at, size, gl.FLOAT, false, 48, offset * 4);
+    gl.vertexAttribPointer(at, size, gl.FLOAT, false, 64, offset * 4);
     offset += size;
   }
   const u = Object.fromEntries(
@@ -156,6 +214,7 @@ export async function crowd(canvas: HTMLCanvasElement) {
   gl.uniform1i(u.uBoard, 0);
   gl.uniform1i(u.uLand, 1);
   gl.uniform1i(u.uPhoto, 2);
+  gl.uniform4f(u.uGLit, -1, -1, -1, -1);
 
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -255,6 +314,9 @@ export async function crowd(canvas: HTMLCanvasElement) {
         since: 0,
       };
     },
+    light(judgment: number, near: number[]) {
+      gl.uniform4f(u.uGLit, judgment, near[0]!, near[1]!, near[2]!);
+    },
     project: corner,
     cellAt(px: number, py: number) {
       let best: { x: number; y: number } | null = null;
@@ -274,9 +336,9 @@ export async function crowd(canvas: HTMLCanvasElement) {
       last = view;
       pool.since += dt;
       hover.on += (hover.goal - hover.on) * (1 - Math.exp(-dt * 14));
-      const from = Math.min(1, Math.floor(view.t));
+      const from = Math.min(2, Math.floor(view.t));
       const thick = 1 / Math.sqrt(keep);
-      const { knight: k, board: b, land: l } = box;
+      const { knight: k, board: b, land: l, graph: g } = box;
       gl.uniform1i(u.uFrom, from);
       gl.uniform1f(u.uP, view.t - from);
       gl.uniform1f(u.uIn, view.arrival);
@@ -293,6 +355,8 @@ export async function crowd(canvas: HTMLCanvasElement) {
       gl.uniform4f(u.uPool, pool.x, pool.y, (POOL + 0.4) / SIZE, pool.level);
       gl.uniform2f(u.uPoolState, pool.state, pool.since);
       gl.uniform3f(u.uHover, hover.x, hover.y, hover.on);
+      gl.uniform4f(u.uG, g.x, g.y, g.unit, small ? 1.5 : 1.9);
+      gl.uniform1f(u.uTide, view.tide);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.drawArrays(gl.POINTS, 0, Math.round(N * keep));
     },

@@ -2,7 +2,6 @@
 /** Everything after the stage: calm, plain and quick to read. */
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import CaseGraph from '@/components/CaseGraph.astro';
 import ContactForm from '@/components/ContactForm';
 import { JOBS } from '@/data/jobs';
 import { RESUME_PATH, SITE } from '@/lib/site';
@@ -16,22 +15,6 @@ const photo = Object.values(photos)[0]?.default;
 ---
 
 <div class="rest" data-ground="paper">
-  <section class="wrap legal" id="legal" aria-labelledby="legal-title">
-    <div>
-      <h2 id="legal-title">Legal NLP finds the related case</h2>
-      <p>
-        It reads a judgment, joins it to its court, its judge and the laws it applies, then
-        finds similar ones by meaning and by connection. The yellow judgment and its three
-        closest matches share a court and an article of the constitution.
-      </p>
-      <p>
-        A prototype in spaCy and NetworkX, tested on 60 generated judgments.{' '}
-        <a href="/projects/legal-nlp">What works and what doesn’t</a>
-      </p>
-    </div>
-    <CaseGraph />
-  </section>
-
   <section class="wrap" id="experience" aria-labelledby="experience-title">
     <h2 id="experience-title">Where I’ve worked</h2>
     <ol class="jobs">
@@ -112,20 +95,10 @@ const photo = Object.values(photos)[0]?.default;
   .wrap {
     width: 100%;
   }
-  .legal {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    align-items: center;
-    gap: clamp(32px, 6vw, 96px);
-  }
-  .legal > div,
   .did {
     display: grid;
     gap: 18px;
     align-content: start;
-  }
-  .legal h2 {
-    margin-bottom: 8px;
   }
   .quiet {
     color: var(--quiet);
@@ -198,7 +171,6 @@ const photo = Object.values(photos)[0]?.default;
     font-weight: 700;
   }
   @media (max-width: 820px) {
-    .legal,
     .about,
     .jobs li,
     .contact .wrap {

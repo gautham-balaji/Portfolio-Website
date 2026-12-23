@@ -1,7 +1,9 @@
 ---
 import '@/styles/stage.css';
+import CaseGraph from '@/components/CaseGraph.astro';
 import Picks from '@/components/Picks.astro';
 import { FEN, MOVES, at, layout, piecesUrl, pieceUrl } from '@/lib/chess';
+import { FIRST, LEGAL, because } from '@/lib/graph';
 import { RESUME_PATH, SITE } from '@/lib/site';
 
 const place = (square: string) => `left:${at(square).x * 12.5}%;top:${at(square).y * 12.5}%`;
@@ -13,6 +15,7 @@ for (const m of MOVES) delete fixed[m.from];
 <div class="stage" id="stage">
   <div class="track" aria-hidden="true">
     <div class="backdrop">
+      <div class="tide" id="tide-paper"></div>
       <canvas id="crowd"></canvas>
     </div>
   </div>
@@ -125,7 +128,7 @@ for (const m of MOVES) delete fixed[m.from];
     data-ground="ink"
     id="valley"
     aria-labelledby="valley-title"
-    style="--stay:70;--go:0"
+    style="--stay:70;--go:140"
   >
     <div class="pin">
       <div class="frame">
@@ -170,6 +173,39 @@ for (const m of MOVES) delete fixed[m.from];
         </div>
       </div>
       <p class="tag" id="tag" aria-hidden="true" hidden></p>
+    </div>
+  </section>
+
+  <section
+    class="scene legal"
+    data-ground="paper"
+    id="legal"
+    aria-labelledby="legal-title"
+    style="--stay:40;--go:0"
+  >
+    <div class="pin">
+      <div class="frame">
+        <div class="words">
+          <h2 id="legal-title">Legal NLP finds the related case</h2>
+          <p>
+            It reads a judgment, joins it to its court and the laws it applies, and finds the
+            three closest in meaning. Pick any small dot to see its three.
+          </p>
+          <Picks name="legal" chosen={String(FIRST)} options={LEGAL} />
+          <div class="answer" id="legal-answer" aria-live="polite">
+            <Fragment set:html={because(FIRST)} />
+          </div>
+          <p class="more">
+            <span class="roomy">
+              A prototype in spaCy and NetworkX, tested on 60 judgments we generated.{' '}
+            </span>
+            <a href="/projects/legal-nlp">What works and what doesn’t</a>
+          </p>
+        </div>
+        <div class="slot">
+          <CaseGraph />
+        </div>
+      </div>
     </div>
   </section>
 </div>

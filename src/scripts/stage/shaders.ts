@@ -1,5 +1,5 @@
 /**
- * One crowd of points, three shapes.
+ * One crowd of points, four shapes.
  *
  * Every point knows its place in each shape. `uFrom` and `uP` say which two
  * shapes it is between and how far along the journey is.
@@ -9,7 +9,7 @@ precision highp float;
 precision highp int;
 precision highp sampler2D;
 
-in vec3 aKnight; in vec3 aNormal; in vec2 aCell; in vec4 aSeed;
+in vec3 aKnight; in vec3 aNormal; in vec2 aCell; in vec4 aSeed; in vec4 aGraph;
 
 uniform sampler2D uBoard;   // the board as it stands, one texel per point
 uniform sampler2D uLand;    // height, normal.x, normal.z, slope
@@ -25,6 +25,9 @@ uniform vec2 uLTurn;
 uniform vec4 uPool;         // x, y, radius, water level
 uniform vec2 uPoolState;    // 0 none, 1 accepted, 2 rejected; seconds since
 uniform vec3 uHover;        // x, y, how visible
+uniform vec4 uG;            // graph: left, top, pixels per unit, point size
+uniform vec4 uGLit;         // the judgment picked and its three matches
+uniform float uTide;        // top edge of the colour coming up, in pixels
 
 out vec3 vC; out float vSq;
 
@@ -108,10 +111,20 @@ Place landAt(){
   return Place(uL.xy+vec2(q.x,-q.y)*uL.z*s, -q.z*.9, uL.w*s*size, .35, c, clamp(aCell.x*.62+(1.-aCell.y)*.12+aSeed.x*.26,0.,1.));
 }
 
+const vec3 INK=vec3(.043,.078,.216);
+
+Place graphAt(){
+  int kind=int(floor(aGraph.w/256.)); float id=mod(aGraph.w,256.);
+  vec3 c=kind==0?vec3(.725,.78,.953):kind==1?vec3(.396,.525,.91):kind==2?vec3(.105,.239,.733):INK;
+  if(kind==1 && any(equal(vec4(id),uGLit))) c=vec3(1.,.76,.28);
+  return Place(uG.xy+aGraph.xy*uG.z, 0., uG.w*aGraph.z, 0., c, clamp(aGraph.x/680.*.7+aSeed.x*.3,0.,1.));
+}
+
 Place placeAt(int i, float leaving){
   if(i==0) return knightAt(leaving);
   if(i==1) return boardAt();
-  return landAt();
+  if(i==2) return landAt();
+  return graphAt();
 }
 
 void main(){
@@ -126,15 +139,16 @@ void main(){
     at=mix(A.at,B.at,e);
     float a=6.2832*aSeed.x+l*2.6+(uFrom==0?aKnight.y:aCell.y)*4.;
     at+=air*scale*(.05+.17*aSeed.y*aSeed.y)*vec2(cos(a),sin(a));
-    vec2 drift=uFrom==0?vec2(.17,-.13):vec2(-.05,-.20);
+    vec2 drift=uFrom==0?vec2(.17,-.13):uFrom==1?vec2(-.05,-.20):vec2(.04,-.12);
     at+=air*scale*drift*(.35+aSeed.z);
     float mid=min(min(A.size,B.size)*1.1,3.2);
     size=mix(mix(A.size,mid,smoothstep(0.,.18,l)),B.size,smoothstep(.80,1.,l));
     square=mix(A.square*(1.-smoothstep(0.,.14,l)),B.square,smoothstep(.86,1.,l));
     c=mix(A.color,B.color,smoothstep(.30,.95,l));
     z=mix(A.z,B.z,e);
-  }
-
+    // On its way over the paper, a point has to be dark enough to see.
+    if(uFrom==2) c=mix(c,mix(INK,B.color,smoothstep(.75,1.,l)),smoothstep(-6.,6.,at.y-uTide));
+  } else if(uFrom==2) c=mix(c,INK,smoothstep(-6.,6.,at.y-uTide));
 
   vC=c; vSq=square;
   gl_PointSize=size*uKeep*uDpr;

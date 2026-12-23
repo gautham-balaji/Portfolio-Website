@@ -21,6 +21,10 @@
 .valley {
   background: var(--ink);
 }
+.legal {
+  background: var(--paper);
+  color: var(--ink);
+}
 .pin {
   position: relative;
   min-height: 100svh;
@@ -281,6 +285,43 @@
 .valley .answer .yes strong {
   color: #8ccbff;
 }
+/* Graph: dark things to try on a light ground */
+.legal .picks button {
+  background: var(--ink);
+  color: #fff;
+  /* The words change colour as the marker gets there. */
+  transition:
+    background-color 0.18s,
+    color 0.1s 0.12s;
+}
+.legal .picks button:hover {
+  background: var(--deep);
+}
+.legal .picks button[aria-pressed='true'] {
+  color: var(--ink);
+}
+.js .legal .picks button[aria-pressed='true'] {
+  background: var(--ink);
+}
+.legal .answer strong {
+  color: inherit;
+  font-size: 23px;
+  letter-spacing: -0.01em;
+}
+.legal .words > :is(p, .more),
+.legal .more a {
+  color: inherit;
+}
+.legal .slot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.legal svg {
+  flex: none;
+  width: min(100%, calc((100svh - 130px) * 1.21));
+}
+
 .poster {
   position: absolute;
   inset: 0;
@@ -368,15 +409,15 @@
   .go .btn {
     padding: 13px 18px;
   }
-  :is(.chess, .valley) .picks {
+  :is(.chess, .valley, .legal) .picks {
     grid-template-columns: repeat(3, 1fr);
   }
-  :is(.chess, .valley) .picks button {
+  :is(.chess, .valley, .legal) .picks button {
     justify-content: center;
     gap: 6px;
     padding: 4px 8px;
   }
-  :is(.chess, .valley) .picks .long {
+  :is(.chess, .valley, .legal) .picks .long {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -444,6 +485,14 @@
 .live .stage {
   background: var(--deep);
 }
+.live .tide {
+  position: absolute;
+  inset: 0;
+  transform: translateY(100%);
+}
+#tide-paper {
+  background: var(--paper);
+}
 .live .scene {
   z-index: 1;
   height: calc((100 + var(--stay) + var(--go)) * 1svh);
@@ -463,17 +512,26 @@
   height: 100%;
   min-height: 0;
 }
-.live .here :is(.words, .cue, .board, .land) {
+.live .here :is(.words, .cue, .board, .land),
+.live .legal.here svg {
   pointer-events: auto;
 }
 .live .poster {
   display: none;
 }
-.live .board {
+.live :is(.board, .legal svg) {
   opacity: 0;
 }
-.live .settled .board {
+.live .settled .board,
+.live .legal.settled svg {
   opacity: 1;
+}
+/* The graph fills the space beside or under the words, whatever its shape. */
+.live .legal svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 .live .settled .fan.drawn {
   opacity: 1;

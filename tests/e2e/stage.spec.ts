@@ -53,10 +53,22 @@ test.describe('with motion', () => {
     await expect(page.locator('[data-picks="valley"] [aria-pressed="true"]')).toHaveCount(0);
   });
 
+  test('any judgment can be looked up', async ({ page }) => {
+    await page.goto('/');
+    await go(page, 'legal');
+    await page.locator('[data-picks="legal"] [data-id="27"]').click();
+    await expect(page.locator('#legal-answer')).toContainText('IPC section 498A');
+
+    await page.locator('#legal svg circle').nth(6).click({ force: true });
+    await expect(page.locator('#legal-answer')).toContainText('IPC section 304');
+    await expect(page.locator('#legal svg .hot.judgment')).toHaveCount(3);
+    await expect(page.locator('[data-picks="legal"] [aria-pressed="true"]')).toHaveCount(0);
+  });
+
   test('nothing from the stage covers what comes after it', async ({ page }) => {
     await page.goto('/');
-    await go(page, 'valley');
-    const heading = page.locator('#legal-title');
+    await go(page, 'legal');
+    const heading = page.locator('#experience-title');
     // Walk the heading up the screen: it has to be on top wherever it is.
     for (const share of [0.85, 0.5, 0.15]) {
       await heading.evaluate((el, at) => {
@@ -68,7 +80,7 @@ test.describe('with motion', () => {
         const box = el.getBoundingClientRect();
         return document.elementFromPoint(box.left + 20, box.top + 12) === el;
       });
-      expect(onTop, `Legal NLP is covered at ${share} of the screen`).toBe(true);
+      expect(onTop, `Experience is covered at ${share} of the screen`).toBe(true);
     }
   });
 
@@ -91,6 +103,9 @@ test.describe('reduced motion', () => {
 
     await page.locator('[data-picks="valley"] [data-id="hill"]').click();
     await expect(page.locator('#valley-answer')).toContainText('Rejected');
+
+    await page.locator('[data-picks="legal"] [data-id="40"]').click();
+    await expect(page.locator('#legal-answer')).toContainText('Contract Act');
   });
 });
 
@@ -99,7 +114,7 @@ test.describe('without JavaScript', () => {
 
   test('everything can be read', async ({ page }) => {
     await page.goto('/');
-    for (const id of ['work', 'valley', 'experience', 'about', 'contact'])
+    for (const id of ['work', 'valley', 'legal', 'experience', 'about', 'contact'])
       await expect(page.locator(`#${id}`)).toBeVisible();
     await expect(page.locator('#board')).toBeVisible();
   });

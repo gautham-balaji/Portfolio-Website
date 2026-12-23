@@ -1,7 +1,9 @@
+import { HEIGHT as GRAPH_H, WIDTH as GRAPH_W } from '@/lib/graph';
 import { stageIs } from '../under';
 import { boardPixels, chessScene } from './chessScene';
 import { LAND_TILT, LAND_TURN, crowd, type Boxes } from './crowd';
 import { grains } from './grains';
+import { legalScene } from './legalScene';
 import { loadLand, valleyScene } from './valleyScene';
 
 const root = document.documentElement;
@@ -21,11 +23,14 @@ const chess = chessScene((move) => {
   if (points) void boardPixels(points.side, move).then(points.setBoard);
 });
 const valley = valleyScene(land);
+const legal = legalScene();
+const acts = [null, chess, valley, legal];
 
 async function start() {
   const stage = document.getElementById('stage')!;
   const backdrop = stage.querySelector<HTMLElement>('.backdrop')!;
   const canvas = document.getElementById('crowd') as HTMLCanvasElement;
+  const paper = document.getElementById('tide-paper')!;
   const cue = document.getElementById('cue')!;
   const scenes = [...stage.querySelectorAll<HTMLElement>('.scene')];
   const pins = scenes.map((s) => s.querySelector<HTMLElement>('.pin')!);
@@ -41,6 +46,7 @@ async function start() {
   const p = points;
   void land.then(({ land: l, photo }) => p.setLand(l, photo));
   valley.connect(p);
+  legal.connect(p);
 
   let tops: number[] = [];
   let go: number[] = [];
@@ -60,6 +66,8 @@ async function start() {
     const k = inPin('knight');
     const b = inPin('board');
     const l = inPin('land');
+    const g = inPin('graph');
+    const unit = Math.min(g.w / GRAPH_W, g.h / GRAPH_H);
     boxes = {
       w: backdrop.clientWidth,
       h: backdrop.clientHeight,
@@ -75,13 +83,18 @@ async function start() {
         // A phone has little height left over, so the land may run off the bottom.
         scale: innerWidth > 820 ? Math.min(l.w * 0.86, l.h * 1.16) : Math.min(l.w, l.h * 1.55),
       },
+      graph: {
+        x: g.x + (g.w - unit * GRAPH_W) / 2,
+        y: g.y + (g.h - unit * GRAPH_H) / 2,
+        unit,
+      },
     };
     p.resize(boxes);
     dust.measure();
     chess.draw();
   }
 
-  /** How far through the three pictures the page is scrolled: 0 to 2. */
+  /** How far through the four pictures the page is scrolled: 0 to 3. */
   function goal() {
     for (let k = 1; k < scenes.length; k++) {
       const from = tops[k]! - go[k - 1]!;
@@ -135,26 +148,32 @@ async function start() {
     const here = Math.round(t);
     const rest = Math.abs(t - here) < 0.006 && scrollY >= tops[here]! - 1 ? here : -1;
     if (rest !== settled) {
-      if (settled >= 0) [null, chess, valley][settled]?.leave();
-      if (rest >= 0) [null, chess, valley][rest]?.arrive();
+      if (settled >= 0) acts[settled]?.leave();
+      if (rest >= 0) acts[rest]?.arrive();
       settled = rest;
     }
     scenes.forEach((s, k) => {
       s.classList.toggle('here', k === here);
       s.classList.toggle('settled', k === rest);
-      frames[k]!.style.opacity = String(1 - smooth(0.2, 0.42, t - k));
+      // On a phone the words cross the points, so they wait until those have landed.
+      const early = innerWidth <= 820 ? smooth(-0.3, -0.06, t - k) : 1;
+      frames[k]!.style.opacity = String(Math.min(early, 1 - smooth(0.2, 0.42, t - k)));
     });
     cue.style.opacity = String(1 - smooth(0, 0.06, begun ? t : 0));
     if (t < 0.06) dust.draw(dt, peek);
 
     const ground = mix(mix(DEEP, LIFT, smooth(0.2, 0.9, t)), INK, smooth(1.15, 1.8, t));
     backdrop.style.backgroundColor = `rgb(${ground.map(Math.round).join(' ')})`;
-    // The last screen scrolls away under the header, so give it something solid.
-    stageIs(backdrop.getBoundingClientRect().top < 0 ? 'ink' : 'stage');
+    // Then the paper comes up from below, with the points on top.
+    const rise = boxes.h * (1 - smooth(2.1, 2.9, t));
+    paper.style.transform = `translateY(${rise}px)`;
+    stageIs(rise < 40 ? 'paper' : 'stage');
 
-    // Once the board is whole, the real one takes over and nothing needs drawing.
-    canvas.style.opacity = rest === 1 ? '0' : '1';
-    if (rest !== 1) {
+    // Once the board or the graph is whole, the real one takes over and nothing
+    // needs drawing.
+    const real = rest === 1 || rest === 3;
+    canvas.style.opacity = real ? '0' : '1';
+    if (!real) {
       p.draw(
         {
           t,
@@ -165,6 +184,7 @@ async function start() {
           landYaw: LAND_TURN + aimX * 0.16 + Math.sin(clock * 0.21) * 0.05,
           landPitch: LAND_TILT + aimY * 0.06,
           pointer,
+          tide: rise,
         },
         dt,
       );
