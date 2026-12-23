@@ -132,12 +132,13 @@ import saliency from '@/assets/projects/chess/saliency-board.png';
       <p>
         It used to give pieces away. The network learned from quiet positions, so a queen
         stepping next to a pawn looked fine to it. In December I added the check on captures.
-        On 200 positions from real games, serious mistakes went from 40% of its moves to 7%.
+        On 200 positions from real games, all past move 12, serious mistakes went from 40% of
+        its moves to 7%. On 200 from the opening they went from 31% to under 2%.
       </p>
       <p>
         It still misses anything that needs a quiet move to see, like a fork or a trapped
-        piece. It picks Stockfish’s top move in 75 of those 200 positions, where random moves
-        would find about 17.
+        piece. It picks Stockfish’s top move in 76 of the 200 later positions, where random
+        moves would find about 17.
       </p>
       <p>
         The reasons can’t show how the network got there. For that there’s a second view after

@@ -5,8 +5,8 @@ export interface Project {
   headline: string;
   summary: string;
   made: string;
-  /** Somewhere to use it, and what the button says. */
-  live?: { url: string; label: string };
+  /** Somewhere to use it, and what the button says. No url yet? The label shows as plain text. */
+  live?: { label: string; url?: string };
   code?: string;
 }
 
@@ -21,6 +21,7 @@ export const PROJECTS = [
     summary:
       'A chess engine you can play against that gives reasons for its moves in plain words. Later I went back over the numbers I had published about it, and four of the main ones were wrong.',
     made: 'Python, TensorFlow and Flask. March to December 2026.',
+    live: { label: 'Play against it', url: 'https://explainmate-ashy.vercel.app/' },
     code: `${REPO}/chess-bot`,
   },
   {
@@ -30,6 +31,7 @@ export const PROJECTS = [
     summary:
       'Ask for three dams in a real valley and it draws how the land could look in five years. A critic written in plain arithmetic sends back pictures that break physics.',
     made: 'Python, Stable Diffusion, LangGraph, FastAPI and React. Final-year project.',
+    live: { label: 'Live replay coming soon' },
     code: `${REPO}/geocounterfactual`,
   },
   {

@@ -45,6 +45,17 @@ describe('what the site claims', () => {
     ]);
   });
 
+  it('links to the chess app, and makes no link for anything not hosted yet', () => {
+    const live = PROJECTS.flatMap((p) => ('live' in p ? [[p.slug, p.live]] : []));
+    expect(live).toEqual([
+      [
+        'chess-engine',
+        { label: 'Play against it', url: 'https://explainmate-ashy.vercel.app/' },
+      ],
+      ['geocounterfactual', { label: 'Live replay coming soon' }],
+    ]);
+  });
+
   it('uses no em dashes in visible copy', () => {
     expect(site).not.toContain('—');
   });
