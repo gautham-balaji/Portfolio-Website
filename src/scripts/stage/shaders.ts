@@ -62,13 +62,14 @@ Place knightAt(float leaving){
   // The pointer pushes points aside.
   vec2 d=k-uM; float q=exp(-dot(d,d)/(2.*uK.z*uK.z*.0085)); k+=normalize(d+.001)*q*uK.z*.075*(1.-leaving);
 
-  // On arrival the crowd gathers from all over.
+  // On arrival the crowd fades up as a soft cloud, with no edges to see, and gathers.
   float turn=clamp(.40-aKnight.x*.62-(aKnight.y-.5)*.55+(aSeed.x-.5)*.30,0.,1.);
   float inn=ease(clamp(uIn*1.6-turn*.6,0.,1.));
-  k=mix(uK.xy+vec2((aSeed.x-.35)*1.5,(aSeed.y-.5)*1.3)*uK.z,k,inn);
+  vec2 cloud=sqrt(-2.*log(max(aSeed.y,.001)))*vec2(cos(6.2832*aSeed.x),sin(6.2832*aSeed.x));
+  k=mix(uK.xy+cloud*.2*uK.z,k,inn);
 
   float face=smoothstep(-.06,.22,n.z);
-  float size=uK.w*s*(.72+.56*aSeed.z)*mix(face,1.,smoothstep(0.,.10,leaving))*mix(1.,1.-ph,loose)*mix(.6,1.,inn);
+  float size=uK.w*s*(.72+.56*aSeed.z)*mix(face,1.,smoothstep(0.,.10,leaving))*mix(1.,1.-ph,loose)*mix(smoothstep(0.,.35,uIn)*.6,1.,inn);
   return Place(k, -p.z*.8, size, 0., lit, turn);
 }
 

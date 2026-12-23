@@ -131,7 +131,9 @@ async function start() {
     was = now;
     clock += dt;
     slow += (dt - slow) * 0.05;
-    if (slow > 0.026 && clock > 1.2) {
+    // Under 24 frames a second. A steady 30 is fine, and is what a laptop saving its
+    // battery is held to: fewer points would not make it any quicker.
+    if (slow > 0.042 && clock > 1.2) {
       p.ease();
       slow = 0.016;
     }
