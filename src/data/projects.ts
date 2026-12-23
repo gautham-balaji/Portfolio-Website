@@ -31,15 +31,6 @@ export const PROJECTS = [
     code: `${REPO}/geocounterfactual`,
   },
   {
-    slug: 'handy-voice',
-    name: 'handy-voice',
-    headline: 'Voice control that never goes online',
-    summary:
-      'Spoken commands for Handy, an open source dictation app by CJ Pais. Say “send” and your message goes out. Say it in the middle of a sentence and it’s only a word.',
-    made: 'Rust, as 53 patches on Handy. December 2026.',
-    code: `${REPO}/handy-voice`,
-  },
-  {
     slug: 'legal-nlp',
     name: 'Legal NLP',
     headline: 'Legal NLP finds the related case',

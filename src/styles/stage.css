@@ -1,7 +1,6 @@
 /* The homepage stage. Written first as four plain screens, one after another.
    `.live` (set before paint when motion and WebGL2 are fine) pins each screen
    and hands the pictures over to the particles. */
-
 .stage {
   position: relative;
   color: #fff;
@@ -21,10 +20,6 @@
 }
 .valley {
   background: var(--ink);
-}
-.voice {
-  background: var(--amber);
-  color: var(--ink);
 }
 .pin {
   position: relative;
@@ -139,22 +134,6 @@
 .picks.chosen .mark {
   opacity: 1;
 }
-.voice .picks button {
-  background: var(--ink);
-  color: #fff;
-}
-.voice .picks button:hover {
-  background: var(--deep);
-}
-.voice .picks .mark {
-  background: #fff;
-}
-.voice .picks button[aria-pressed='true'] {
-  color: var(--ink);
-}
-.js .voice .picks button[aria-pressed='true'] {
-  background: var(--ink);
-}
 /* Points at the choices: a ring that runs down them once. */
 .picks.look button {
   animation: look 0.9s var(--out) both;
@@ -176,9 +155,6 @@
     box-shadow: 0 0 0 0 transparent;
   }
 }
-.voice .picks {
-  --ring: #fff;
-}
 .answer {
   min-height: 84px;
 }
@@ -190,9 +166,6 @@
 .answer strong {
   color: var(--amber);
 }
-.voice .answer strong {
-  color: inherit;
-}
 .words > .more {
   color: var(--soft);
   font-size: 17px;
@@ -200,14 +173,6 @@
 }
 .more a {
   color: #fff;
-  font-weight: 700;
-}
-.voice .words > p,
-.voice .words > .more,
-.voice .more a {
-  color: var(--ink);
-}
-.voice .words > p a {
   font-weight: 700;
 }
 
@@ -340,94 +305,6 @@
   pointer-events: none;
 }
 
-/* Voice */
-.voice .frame {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-}
-.voice .words {
-  max-width: 580px;
-}
-.voice .words > :not(h2) {
-  max-width: 480px;
-}
-.talk {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.window {
-  width: min(100%, 520px);
-  border-radius: 10px;
-  overflow: hidden;
-  background: #fff;
-  box-shadow: 0 0 0 3px var(--ink);
-}
-.tabs {
-  display: flex;
-  gap: 4px;
-  padding: 8px 8px 0;
-  background: var(--ink);
-}
-.tabs b {
-  padding: 8px 18px;
-  border-radius: 6px 6px 0 0;
-  background: #fff;
-  font-size: 16px;
-}
-.tabs .new {
-  opacity: 0;
-  transform: translateX(-14px);
-  transition:
-    opacity 0.2s,
-    transform 0.25s var(--out);
-}
-.window.tabbed .tabs .new {
-  opacity: 1;
-  transform: none;
-}
-.window.tabbed .tabs b:first-child {
-  background: var(--quiet);
-  color: #fff;
-}
-.chat {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  height: 172px;
-  padding: 22px;
-  transition: opacity 0.2s;
-}
-.window.tabbed :is(.chat, .typing) {
-  opacity: 0;
-}
-.chat p {
-  max-width: 85%;
-  padding: 10px 16px;
-  border-radius: 10px;
-  background: var(--pale);
-}
-.chat .me {
-  align-self: flex-end;
-  background: var(--lift);
-  color: #fff;
-}
-.typing {
-  display: flex;
-  align-items: center;
-  min-height: 58px;
-  padding: 0 22px;
-  box-shadow: inset 0 2px 0 var(--hair);
-}
-.typing u {
-  width: 2px;
-  height: 24px;
-  margin-left: 2px;
-  background: var(--ink);
-}
-.wave {
-  display: none;
-}
-
 /* Short laptop screens */
 @media (min-width: 821px) and (max-height: 790px) {
   h1 {
@@ -455,30 +332,8 @@
     font-size: 18px;
   }
 }
-@media (min-width: 1000px) and (max-height: 700px) {
-  .voice .words > :not(h2) {
-    max-width: none;
-  }
-  .voice .picks {
-    display: flex;
-  }
-  .voice .picks button {
-    padding-inline: 13px;
-    font-size: 16px;
-    white-space: nowrap;
-  }
-  .voice .answer {
-    min-height: 50px;
-  }
-  .window .chat {
-    height: 140px;
-  }
-}
 
 @media (max-width: 820px) {
-  .voice .frame {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .frame {
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
     padding-top: 64px;
@@ -562,54 +417,21 @@
   .chess .more {
     order: 3;
   }
-  .talk {
-    align-items: stretch;
-  }
-  .window {
-    display: flex;
-    flex-direction: column;
-    max-height: 300px;
-  }
-  .voice .picks {
-    gap: 6px;
-  }
-  .voice .picks button {
-    min-height: 46px;
-  }
-  .window .chat {
-    flex: 1;
-    justify-content: flex-end;
-    height: auto;
-    min-height: 0;
-    padding: 12px 14px;
-    overflow: hidden;
-  }
-  .chat p {
-    padding: 7px 14px;
-  }
-  .tabs b {
-    padding-block: 5px;
-  }
-  .typing {
-    min-height: 46px;
-    padding-inline: 14px;
-  }
-  .voice .slot {
-    min-height: 0;
-  }
-  .voice .answer {
-    min-height: 50px;
-  }
 }
 
 /* ---------- Live ---------- */
+/* The backdrop sticks inside a track exactly as tall as the stage, so it leaves
+   with the last screen and never covers what comes after. */
+.live .track {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+}
 .live .backdrop {
   position: sticky;
-  z-index: 0;
   top: 0;
   display: block;
   height: 100lvh;
-  margin-bottom: -100lvh;
   overflow: clip;
   background: var(--deep);
 }
@@ -618,12 +440,6 @@
   inset: 0;
   width: 100%;
   height: 100%;
-}
-.live .tide {
-  position: absolute;
-  inset: 0;
-  background: var(--amber);
-  transform: translateY(100%);
 }
 .live .stage {
   background: var(--deep);
@@ -634,7 +450,7 @@
   background: none;
   pointer-events: none;
 }
-.live .scene:not(.voice) {
+.live .scene:not(:last-child) {
   margin-bottom: -100svh;
 }
 .live .pin {
@@ -647,7 +463,7 @@
   height: 100%;
   min-height: 0;
 }
-.live .here :is(.words, .cue, .board, .land, .window) {
+.live .here :is(.words, .cue, .board, .land) {
   pointer-events: auto;
 }
 .live .poster {
@@ -677,15 +493,6 @@
 .live .land {
   cursor: crosshair;
   touch-action: pan-y;
-}
-.live .wave {
-  position: absolute;
-  display: block;
-  inset: auto 0 0;
-  height: 25svh;
-}
-.live .voice .frame {
-  padding-bottom: 25svh;
 }
 
 .live .hero .frame {
@@ -720,12 +527,6 @@
   pointer-events: none;
 }
 @media (max-width: 820px) {
-  .live .voice .frame {
-    padding-bottom: 14svh;
-  }
-  .live .wave {
-    height: 13svh;
-  }
   .live .slot {
     min-height: 0;
   }
@@ -747,23 +548,5 @@
   }
   .live .words {
     gap: 11px;
-  }
-  .live .tabs {
-    padding-top: 5px;
-  }
-  .live .tabs b {
-    padding-block: 2px;
-  }
-  .live .typing {
-    min-height: 36px;
-  }
-  .live .window .chat {
-    padding: 4px 8px;
-  }
-  .live .chat p {
-    padding-block: 3px;
-  }
-  .live .chat .them {
-    display: none;
   }
 }

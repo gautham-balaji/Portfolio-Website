@@ -1,5 +1,5 @@
 /**
- * One crowd of points, four shapes.
+ * One crowd of points, three shapes.
  *
  * Every point knows its place in each shape. `uFrom` and `uP` say which two
  * shapes it is between and how far along the journey is.
@@ -14,7 +14,6 @@ in vec3 aKnight; in vec3 aNormal; in vec2 aCell; in vec4 aSeed;
 uniform sampler2D uBoard;   // the board as it stands, one texel per point
 uniform sampler2D uLand;    // height, normal.x, normal.z, slope
 uniform sampler2D uPhoto;   // satellite colour, dams in alpha
-uniform float uWave[64];
 uniform int uFrom;
 uniform float uP, uIn, uT, uDpr, uKeep;
 uniform vec2 uRes, uM;
@@ -23,9 +22,6 @@ uniform vec2 uKTurn;
 uniform vec4 uB;            // board: left, top, width, cell
 uniform vec4 uL;            // land: centre x, y, scale, point size
 uniform vec2 uLTurn;
-uniform vec4 uW;            // wave: left, centre y, width, half height
-uniform float uWPt;
-uniform float uTide;        // top edge of the amber, in pixels
 uniform vec4 uPool;         // x, y, radius, water level
 uniform vec2 uPoolState;    // 0 none, 1 accepted, 2 rejected; seconds since
 uniform vec3 uHover;        // x, y, how visible
@@ -112,22 +108,10 @@ Place landAt(){
   return Place(uL.xy+vec2(q.x,-q.y)*uL.z*s, -q.z*.9, uL.w*s*size, .35, c, clamp(aCell.x*.62+(1.-aCell.y)*.12+aSeed.x*.26,0.,1.));
 }
 
-Place waveAt(){
-  float bar=floor(aCell.x*64.), in_=fract(aCell.x*64.);
-  float a=uWave[int(bar)], v=aCell.y*2.-1.;
-  float w=uW.z/64.;
-  float edge=sqrt(max(0.,1.-pow(max(0.,abs(v)*a-(a-w*.27/uW.w))/(w*.27/uW.w),2.)));   // round caps
-  vec2 k=vec2(uW.x+(bar+.5+(in_-.5)*.54*edge)*w, uW.y+v*a*uW.w);
-  k+=vec2(aSeed.x-.5,aSeed.y-.5)*2.2;
-  vec3 c=mix(vec3(.043,.078,.216),vec3(.105,.239,.733),step(.72,aSeed.z));
-  return Place(k, 0., uWPt*(.7+.6*aSeed.y), 0., c, 0.);
-}
-
 Place placeAt(int i, float leaving){
   if(i==0) return knightAt(leaving);
   if(i==1) return boardAt();
-  if(i==2) return landAt();
-  return waveAt();
+  return landAt();
 }
 
 void main(){
@@ -142,7 +126,7 @@ void main(){
     at=mix(A.at,B.at,e);
     float a=6.2832*aSeed.x+l*2.6+(uFrom==0?aKnight.y:aCell.y)*4.;
     at+=air*scale*(.05+.17*aSeed.y*aSeed.y)*vec2(cos(a),sin(a));
-    vec2 drift=uFrom==0?vec2(.17,-.13):uFrom==1?vec2(-.05,-.20):vec2(-.10,.10);
+    vec2 drift=uFrom==0?vec2(.17,-.13):vec2(-.05,-.20);
     at+=air*scale*drift*(.35+aSeed.z);
     float mid=min(min(A.size,B.size)*1.1,3.2);
     size=mix(mix(A.size,mid,smoothstep(0.,.18,l)),B.size,smoothstep(.80,1.,l));
@@ -151,8 +135,6 @@ void main(){
     z=mix(A.z,B.z,e);
   }
 
-  // Whatever is over the amber turns to ink.
-  if(uFrom>=2) c=mix(c,mix(vec3(.043,.078,.216),vec3(.105,.239,.733),step(.72,aSeed.z)),smoothstep(-6.,6.,at.y-uTide));
 
   vC=c; vSq=square;
   gl_PointSize=size*uKeep*uDpr;

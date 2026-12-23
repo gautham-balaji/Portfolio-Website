@@ -35,9 +35,13 @@ describe('what the site claims', () => {
     }
   });
 
-  it('leaves VERA out for now', () => {
-    expect(site).not.toMatch(/\bVERA\b/);
-    expect(PROJECTS.map((p) => p.slug)).not.toContain('vera');
+  it('leaves out the projects that are off the site for now', () => {
+    expect(site).not.toMatch(/\bVERA\b|handy-voice/);
+    expect(PROJECTS.map((p) => p.slug)).toEqual([
+      'chess-engine',
+      'geocounterfactual',
+      'legal-nlp',
+    ]);
   });
 
   it('uses no em dashes in visible copy', () => {

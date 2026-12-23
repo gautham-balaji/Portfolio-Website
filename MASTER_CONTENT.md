@@ -6,7 +6,7 @@ These were checked against the project code. Where the older text below disagree
 - **Legal NLP**: there is no SHAP, LIME or BERT in the code, and nothing supports 0.92 accuracy, 0.87 F1 or 0.78 MAP@10. It has only been tested on 60 generated judgments. Built with Naren Kumar and Jane Bernice.
 - **Sundaram Finance**: the churn model used a public bank dataset of 10,000 customers. Do not call it "real-world banking data".
 - **GeoCounterfactual**: the generator is fine-tuned now. With the critic on, pictures that break a rule fell from 13% to 3% over 30 runs a side.
-- **handy-voice** is new and has a case study.
+- **handy-voice** stays off the site. It was on the `redesign` branch briefly and is in the git history.
 - **VERA** is off the site for now.
 - Visible copy uses sentence case and no em dashes.
 

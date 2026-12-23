@@ -16,25 +16,22 @@ export interface Boxes {
   knight: { x: number; y: number; scale: number };
   board: { x: number; y: number; w: number };
   land: { x: number; y: number; scale: number };
-  wave: { x: number; y: number; w: number; half: number };
 }
 
 export interface View {
   t: number;
   clock: number;
   arrival: number;
-  tide: number;
   yaw: number;
   pitch: number;
   landYaw: number;
   landPitch: number;
   pointer: { x: number; y: number };
-  wave: Float32Array;
 }
 
 const NAMES = [
-  'uBoard', 'uLand', 'uPhoto', 'uWave', 'uFrom', 'uP', 'uIn', 'uT', 'uDpr', 'uKeep', 'uRes', 'uM',
-  'uK', 'uKTurn', 'uB', 'uL', 'uLTurn', 'uW', 'uWPt', 'uTide', 'uPool', 'uPoolState', 'uHover',
+  'uBoard', 'uLand', 'uPhoto', 'uFrom', 'uP', 'uIn', 'uT', 'uDpr', 'uKeep', 'uRes', 'uM',
+  'uK', 'uKTurn', 'uB', 'uL', 'uLTurn', 'uPool', 'uPoolState', 'uHover',
 ] as const; // prettier-ignore
 
 /** Repeatable random numbers, so the knight looks the same on every visit. */
@@ -64,7 +61,7 @@ export async function crowd(canvas: HTMLCanvasElement) {
   const { pos, nor } = knight(N, rnd);
 
   // Match each point to a board cell in reading order, so the crowd moves
-  // together. The board, the land and the wave all share that cell.
+  // together. The board and the land share that cell.
   const order = Array.from({ length: N }, (_, i) => i);
   order.sort((a, b) => pos[b * 3 + 1]! - pos[a * 3 + 1]!);
   const cellOf = new Uint32Array(N);
@@ -277,9 +274,9 @@ export async function crowd(canvas: HTMLCanvasElement) {
       last = view;
       pool.since += dt;
       hover.on += (hover.goal - hover.on) * (1 - Math.exp(-dt * 14));
-      const from = Math.min(2, Math.floor(view.t));
+      const from = Math.min(1, Math.floor(view.t));
       const thick = 1 / Math.sqrt(keep);
-      const { knight: k, board: b, land: l, wave: w } = box;
+      const { knight: k, board: b, land: l } = box;
       gl.uniform1i(u.uFrom, from);
       gl.uniform1f(u.uP, view.t - from);
       gl.uniform1f(u.uIn, view.arrival);
@@ -293,13 +290,9 @@ export async function crowd(canvas: HTMLCanvasElement) {
       gl.uniform4f(u.uB, b.x, b.y, b.w, b.w / W + 0.35);
       gl.uniform4f(u.uL, l.x, l.y, l.scale, (l.scale / W) * 1.45);
       gl.uniform2f(u.uLTurn, view.landYaw, view.landPitch);
-      gl.uniform4f(u.uW, w.x, w.y, w.w, w.half);
-      gl.uniform1f(u.uWPt, small ? 2.4 : 2.9);
-      gl.uniform1f(u.uTide, view.tide);
       gl.uniform4f(u.uPool, pool.x, pool.y, (POOL + 0.4) / SIZE, pool.level);
       gl.uniform2f(u.uPoolState, pool.state, pool.since);
       gl.uniform3f(u.uHover, hover.x, hover.y, hover.on);
-      gl.uniform1fv(u.uWave, view.wave);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.drawArrays(gl.POINTS, 0, Math.round(N * keep));
     },

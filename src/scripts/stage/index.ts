@@ -3,7 +3,6 @@ import { boardPixels, chessScene } from './chessScene';
 import { LAND_TILT, LAND_TURN, crowd, type Boxes } from './crowd';
 import { grains } from './grains';
 import { loadLand, valleyScene } from './valleyScene';
-import { voiceScene } from './voiceScene';
 
 const root = document.documentElement;
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -22,13 +21,11 @@ const chess = chessScene((move) => {
   if (points) void boardPixels(points.side, move).then(points.setBoard);
 });
 const valley = valleyScene(land);
-const voice = voiceScene();
 
 async function start() {
   const stage = document.getElementById('stage')!;
   const backdrop = stage.querySelector<HTMLElement>('.backdrop')!;
   const canvas = document.getElementById('crowd') as HTMLCanvasElement;
-  const tide = document.getElementById('tide')!;
   const cue = document.getElementById('cue')!;
   const scenes = [...stage.querySelectorAll<HTMLElement>('.scene')];
   const pins = scenes.map((s) => s.querySelector<HTMLElement>('.pin')!);
@@ -63,7 +60,6 @@ async function start() {
     const k = inPin('knight');
     const b = inPin('board');
     const l = inPin('land');
-    const w = inPin('wave');
     boxes = {
       w: backdrop.clientWidth,
       h: backdrop.clientHeight,
@@ -79,14 +75,13 @@ async function start() {
         // A phone has little height left over, so the land may run off the bottom.
         scale: innerWidth > 820 ? Math.min(l.w * 0.86, l.h * 1.16) : Math.min(l.w, l.h * 1.55),
       },
-      wave: { x: -w.w * 0.01, y: w.y + w.h * 0.5, w: w.w * 1.02, half: w.h * 0.46 },
     };
     p.resize(boxes);
     dust.measure();
     chess.draw();
   }
 
-  /** How far through the four pictures the page is scrolled: 0 to 3. */
+  /** How far through the three pictures the page is scrolled: 0 to 2. */
   function goal() {
     for (let k = 1; k < scenes.length; k++) {
       const from = tops[k]! - go[k - 1]!;
@@ -140,8 +135,8 @@ async function start() {
     const here = Math.round(t);
     const rest = Math.abs(t - here) < 0.006 && scrollY >= tops[here]! - 1 ? here : -1;
     if (rest !== settled) {
-      if (settled >= 0) [null, chess, valley, voice][settled]?.leave();
-      if (rest >= 0) [null, chess, valley, voice][rest]?.arrive();
+      if (settled >= 0) [null, chess, valley][settled]?.leave();
+      if (rest >= 0) [null, chess, valley][rest]?.arrive();
       settled = rest;
     }
     scenes.forEach((s, k) => {
@@ -154,9 +149,8 @@ async function start() {
 
     const ground = mix(mix(DEEP, LIFT, smooth(0.2, 0.9, t)), INK, smooth(1.15, 1.8, t));
     backdrop.style.backgroundColor = `rgb(${ground.map(Math.round).join(' ')})`;
-    const edge = boxes.h * (1 - smooth(2.12, 2.92, t));
-    tide.style.transform = `translateY(${edge}px)`;
-    stageIs(edge < 40 ? 'amber' : 'stage');
+    // The last screen scrolls away under the header, so give it something solid.
+    stageIs(backdrop.getBoundingClientRect().top < 0 ? 'ink' : 'stage');
 
     // Once the board is whole, the real one takes over and nothing needs drawing.
     canvas.style.opacity = rest === 1 ? '0' : '1';
@@ -166,13 +160,11 @@ async function start() {
           t,
           clock,
           arrival,
-          tide: t > 2 ? edge : 1e6,
           yaw,
           pitch,
           landYaw: LAND_TURN + aimX * 0.16 + Math.sin(clock * 0.21) * 0.05,
           landPitch: LAND_TILT + aimY * 0.06,
           pointer,
-          wave: voice.step(dt, clock),
         },
         dt,
       );

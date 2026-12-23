@@ -65,10 +65,6 @@ const home = follow ? '' : '/';
       color 0.2s,
       background-color 0.2s;
   }
-  :global(.js[data-under='amber']) .follow {
-    color: var(--ink);
-    background: rgb(255 194 71 / 0.995);
-  }
   :global(.js[data-under='paper']) .follow {
     color: var(--ink);
     background: var(--paper);
@@ -80,7 +76,7 @@ const home = follow ? '' : '/';
     background: var(--lift);
   }
   :global(.js[data-under='ink']) .follow {
-    background: var(--ink);
+    background: rgb(11 20 55 / 0.995);
   }
   @media (max-width: 820px) {
     .wrap {

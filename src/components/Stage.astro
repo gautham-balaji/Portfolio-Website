@@ -2,7 +2,6 @@
 import '@/styles/stage.css';
 import Picks from '@/components/Picks.astro';
 import { FEN, MOVES, at, layout, piecesUrl, pieceUrl } from '@/lib/chess';
-import { PHRASES } from '@/lib/voice';
 import { RESUME_PATH, SITE } from '@/lib/site';
 
 const place = (square: string) => `left:${at(square).x * 12.5}%;top:${at(square).y * 12.5}%`;
@@ -12,9 +11,10 @@ for (const m of MOVES) delete fixed[m.from];
 ---
 
 <div class="stage" id="stage">
-  <div class="backdrop" aria-hidden="true">
-    <div class="tide" id="tide"></div>
-    <canvas id="crowd"></canvas>
+  <div class="track" aria-hidden="true">
+    <div class="backdrop">
+      <canvas id="crowd"></canvas>
+    </div>
   </div>
 
   <section class="scene hero" data-ground="deep" id="top" style="--stay:4;--go:130">
@@ -125,7 +125,7 @@ for (const m of MOVES) delete fixed[m.from];
     data-ground="ink"
     id="valley"
     aria-labelledby="valley-title"
-    style="--stay:90;--go:130"
+    style="--stay:70;--go:0"
   >
     <div class="pin">
       <div class="frame">
@@ -170,60 +170,6 @@ for (const m of MOVES) delete fixed[m.from];
         </div>
       </div>
       <p class="tag" id="tag" aria-hidden="true" hidden></p>
-    </div>
-  </section>
-
-  <section
-    class="scene voice"
-    data-ground="amber"
-    id="voice"
-    aria-labelledby="voice-title"
-    style="--stay:60;--go:0"
-  >
-    <div class="pin">
-      <div class="frame">
-        <div class="words">
-          <h2 id="voice-title">It knows when “send” means send</h2>
-          <p>
-            handy-voice adds spoken commands to Handy, an open source dictation app.
-            <span class="roomy">
-              {' '}
-              It never goes online and has no language model in it, so the same words always do
-              the same thing.
-            </span>{' '}
-            <a href="/projects/handy-voice">How it tells the difference</a>
-          </p>
-          <Picks
-            name="voice"
-            options={PHRASES.map((p) => ({ id: p.id, label: `“${p.said}”` }))}
-          />
-          <div class="answer" id="voice-answer" aria-live="polite">
-            <p>Pick something to say.</p>
-          </div>
-        </div>
-        <div class="slot talk">
-          <div
-            class="window"
-            id="window"
-            role="img"
-            aria-label="A chat window that types what you say"
-          >
-            <div class="tabs">
-              <b>Messages</b>
-              <b class="new">New tab</b>
-            </div>
-            <div class="chat">
-              <p class="them">Does Thursday still work for the review?</p>
-              <p class="me" id="sent" hidden></p>
-            </div>
-            <div class="typing">
-              <span id="typed"></span>
-              <u></u>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="wave" data-slot="wave"></div>
     </div>
   </section>
 </div>
