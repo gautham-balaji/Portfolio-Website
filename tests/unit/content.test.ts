@@ -40,6 +40,7 @@ describe('what the site claims', () => {
     expect(PROJECTS.map((p) => p.slug)).toEqual([
       'chess-engine',
       'geocounterfactual',
+      'llm-router',
       'legal-nlp',
     ]);
   });

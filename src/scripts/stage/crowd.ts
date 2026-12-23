@@ -1,4 +1,5 @@
 import { edges, nodes, radius } from '@/lib/graph';
+import { QUESTIONS } from '@/lib/route';
 import { POOL, SIZE, WIDTH_M, type Land } from '@/lib/valley';
 import { boardPixels } from './chessScene';
 import { knight } from './knight.js';
@@ -17,6 +18,7 @@ export interface Boxes {
   knight: { x: number; y: number; scale: number };
   board: { x: number; y: number; w: number };
   land: { x: number; y: number; scale: number };
+  route: { x: number; y: number; w: number; h: number };
   graph: { x: number; y: number; unit: number };
 }
 
@@ -36,7 +38,7 @@ export interface View {
 const NAMES = [
   'uBoard', 'uLand', 'uPhoto', 'uFrom', 'uP', 'uIn', 'uT', 'uDpr', 'uKeep', 'uRes', 'uM',
   'uK', 'uKTurn', 'uB', 'uL', 'uLTurn', 'uPool', 'uPoolState', 'uHover',
-  'uG', 'uGLit', 'uTide',
+  'uRouteA', 'uRouteB', 'uRoute', 'uG', 'uGLit', 'uTide',
 ] as const; // prettier-ignore
 
 /** Repeatable random numbers, so the knight looks the same on every visit. */
@@ -192,7 +194,7 @@ export async function crowd(canvas: HTMLCanvasElement) {
     NAMES.map((name) => [name, gl.getUniformLocation(program, name)]),
   ) as Record<(typeof NAMES)[number], WebGLUniformLocation | null>;
 
-  const textures = [0, 1, 2].map((unit) => {
+  const textures = [0, 1, 2, 3, 4].map((unit) => {
     const texture = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -214,6 +216,8 @@ export async function crowd(canvas: HTMLCanvasElement) {
   gl.uniform1i(u.uBoard, 0);
   gl.uniform1i(u.uLand, 1);
   gl.uniform1i(u.uPhoto, 2);
+  gl.uniform1i(u.uRouteA, 3);
+  gl.uniform1i(u.uRouteB, 4);
   gl.uniform4f(u.uGLit, -1, -1, -1, -1);
 
   gl.enable(gl.BLEND);
@@ -229,6 +233,7 @@ export async function crowd(canvas: HTMLCanvasElement) {
   let last: View | null = null;
   let hover = { x: 0, y: 0, on: 0, goal: 0 };
   let pool = { x: 0, y: 0, level: 0, state: 0, since: 0 };
+  const route = { moved: 1, dot: 3, now: 4 };
 
   const corner = (x: number, y: number) => {
     const { landYaw: a = 0, landPitch: b = LAND_TILT } = last ?? {};
@@ -314,6 +319,26 @@ export async function crowd(canvas: HTMLCanvasElement) {
         since: 0,
       };
     },
+    /** Send every question to its new place. */
+    setRoute(seats: Float32Array, dot: number, move: boolean) {
+      const px = new Float32Array(64 * 64 * 4);
+      for (let i = 0; i < QUESTIONS; i++) {
+        px[i * 4] = box.route.x + seats[i * 3]!;
+        px[i * 4 + 1] = box.route.y + seats[i * 3 + 1]!;
+        px[i * 4 + 2] = seats[i * 3 + 2]!;
+      }
+      // Two textures take turns: the one just left and the one to go to.
+      route.now = 7 - route.now;
+      for (const unit of move ? [route.now] : [3, 4]) {
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, textures[unit]!);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 64, 64, 0, gl.RGBA, gl.FLOAT, px);
+      }
+      gl.uniform1i(u.uRouteA, 7 - route.now);
+      gl.uniform1i(u.uRouteB, route.now);
+      route.dot = dot;
+      route.moved = move ? 0 : 1;
+    },
     light(judgment: number, near: number[]) {
       gl.uniform4f(u.uGLit, judgment, near[0]!, near[1]!, near[2]!);
     },
@@ -335,8 +360,9 @@ export async function crowd(canvas: HTMLCanvasElement) {
     draw(view: View, dt: number) {
       last = view;
       pool.since += dt;
+      route.moved = Math.min(1, route.moved + dt / 1.5);
       hover.on += (hover.goal - hover.on) * (1 - Math.exp(-dt * 14));
-      const from = Math.min(2, Math.floor(view.t));
+      const from = Math.min(3, Math.floor(view.t));
       const thick = 1 / Math.sqrt(keep);
       const { knight: k, board: b, land: l, graph: g } = box;
       gl.uniform1i(u.uFrom, from);
@@ -355,6 +381,7 @@ export async function crowd(canvas: HTMLCanvasElement) {
       gl.uniform4f(u.uPool, pool.x, pool.y, (POOL + 0.4) / SIZE, pool.level);
       gl.uniform2f(u.uPoolState, pool.state, pool.since);
       gl.uniform3f(u.uHover, hover.x, hover.y, hover.on);
+      gl.uniform2f(u.uRoute, route.moved, route.dot);
       gl.uniform4f(u.uG, g.x, g.y, g.unit, small ? 1.5 : 1.9);
       gl.uniform1f(u.uTide, view.tide);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);

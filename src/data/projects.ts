@@ -31,6 +31,14 @@ export const PROJECTS = [
     code: `${REPO}/geocounterfactual`,
   },
   {
+    slug: 'llm-router',
+    name: 'RouteWise',
+    headline: 'RouteWise decides which AI model a question is worth',
+    summary:
+      'You say what a wrong answer costs you. It weighs that against what 13 AI models charge and picks one for every question.',
+    made: 'Python, PyTorch and FastAPI. Started in December 2026 and still being built.',
+  },
+  {
     slug: 'legal-nlp',
     name: 'Legal NLP',
     headline: 'Legal NLP finds the related case',

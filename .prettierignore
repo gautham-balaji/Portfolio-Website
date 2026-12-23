@@ -10,3 +10,4 @@ package-lock.json
 # Written by hand; leave the line breaks alone.
 MASTER_CONTENT.md
 DESIGN_SYSTEM.md
+public/particles

@@ -21,6 +21,10 @@
 .valley {
   background: var(--ink);
 }
+.route {
+  background: var(--amber);
+  color: var(--ink);
+}
 .legal {
   background: var(--paper);
   color: var(--ink);
@@ -285,8 +289,8 @@
 .valley .answer .yes strong {
   color: #8ccbff;
 }
-/* Graph: dark things to try on a light ground */
-.legal .picks button {
+/* Router and graph: dark things to try on a light ground */
+:is(.route, .legal) .picks button {
   background: var(--ink);
   color: #fff;
   /* The words change colour as the marker gets there. */
@@ -294,23 +298,51 @@
     background-color 0.18s,
     color 0.1s 0.12s;
 }
-.legal .picks button:hover {
+:is(.route, .legal) .picks button:hover {
   background: var(--deep);
 }
-.legal .picks button[aria-pressed='true'] {
+:is(.route, .legal) .picks button[aria-pressed='true'] {
   color: var(--ink);
 }
-.js .legal .picks button[aria-pressed='true'] {
+.js :is(.route, .legal) .picks button[aria-pressed='true'] {
   background: var(--ink);
 }
-.legal .answer strong {
+.route .picks {
+  --ring: #fff;
+}
+.route .picks .mark {
+  background: #fff;
+}
+:is(.route, .legal) .answer strong {
   color: inherit;
   font-size: 23px;
   letter-spacing: -0.01em;
 }
-.legal .words > :is(p, .more),
-.legal .more a {
+:is(.route, .legal) .words > :is(p, .more),
+:is(.route, .legal) .more a {
   color: inherit;
+}
+#route-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.names span {
+  position: absolute;
+  padding: 5px 12px 6px;
+  border-radius: 4px;
+  background: var(--amber);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transform: translate(-50%, -50%);
+}
+.names b {
+  font-weight: 500;
 }
 .legal .slot {
   display: flex;
@@ -409,15 +441,15 @@
   .go .btn {
     padding: 13px 18px;
   }
-  :is(.chess, .valley, .legal) .picks {
+  :is(.chess, .valley, .route, .legal) .picks {
     grid-template-columns: repeat(3, 1fr);
   }
-  :is(.chess, .valley, .legal) .picks button {
+  :is(.chess, .valley, .route, .legal) .picks button {
     justify-content: center;
     gap: 6px;
     padding: 4px 8px;
   }
-  :is(.chess, .valley, .legal) .picks .long {
+  :is(.chess, .valley, .route, .legal) .picks .long {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -435,6 +467,10 @@
   }
   .words > .more {
     font-size: 16px;
+  }
+  .names span {
+    padding: 2px 6px 3px;
+    font-size: 14px;
   }
   /* The board goes straight under what changes it. */
   .chess .frame {
@@ -490,6 +526,9 @@
   inset: 0;
   transform: translateY(100%);
 }
+#tide-amber {
+  background: var(--amber);
+}
 #tide-paper {
   background: var(--paper);
 }
@@ -516,15 +555,18 @@
 .live .legal.here svg {
   pointer-events: auto;
 }
-.live .poster {
+.live :is(.poster, #route-still) {
   display: none;
 }
-.live :is(.board, .legal svg) {
+.live :is(.board, .names, .legal svg) {
   opacity: 0;
 }
-.live .settled .board,
+.live .settled :is(.board, .names),
 .live .legal.settled svg {
   opacity: 1;
+}
+.live .settled .names {
+  transition: opacity 0.35s;
 }
 /* The graph fills the space beside or under the words, whatever its shape. */
 .live .legal svg {
@@ -532,6 +574,15 @@
   inset: 0;
   width: 100%;
   height: 100%;
+}
+/* New names wait for the dots to land. */
+.names.late span {
+  animation: named 0.3s 1.15s both;
+}
+@keyframes named {
+  from {
+    opacity: 0;
+  }
 }
 .live .settled .fan.drawn {
   opacity: 1;

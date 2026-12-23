@@ -1,10 +1,13 @@
+import { QUESTIONS } from '@/lib/route';
+
 /**
- * One crowd of points, four shapes.
+ * One crowd of points, five shapes.
  *
  * Every point knows its place in each shape. `uFrom` and `uP` say which two
  * shapes it is between and how far along the journey is.
  */
 export const VERTEX = `#version 300 es
+#define QUESTIONS ${QUESTIONS}
 precision highp float;
 precision highp int;
 precision highp sampler2D;
@@ -25,6 +28,9 @@ uniform vec2 uLTurn;
 uniform vec4 uPool;         // x, y, radius, water level
 uniform vec2 uPoolState;    // 0 none, 1 accepted, 2 rejected; seconds since
 uniform vec3 uHover;        // x, y, how visible
+uniform sampler2D uRouteA;  // one texel per question: x, y, answered right
+uniform sampler2D uRouteB;
+uniform vec2 uRoute;        // progress from A to B, dot size
 uniform vec4 uG;            // graph: left, top, pixels per unit, point size
 uniform vec4 uGLit;         // the judgment picked and its three matches
 uniform float uTide;        // top edge of the colour coming up, in pixels
@@ -113,6 +119,18 @@ Place landAt(){
 
 const vec3 INK=vec3(.043,.078,.216);
 
+// Every question is a dot made of a couple of dozen points.
+Place routeAt(){
+  int q=gl_VertexID%QUESTIONS; ivec2 k=ivec2(q&63,q>>6);
+  vec3 a=texelFetch(uRouteA,k,0).xyz, b=texelFetch(uRouteB,k,0).xyz;
+  float order=fract(float(q)*.618034), far=distance(a.xy,b.xy);
+  float l=clamp((uRoute.x*1.5-order*.5-aSeed.x*.08)/.92,0.,1.), e=ease(l), air=sin(3.14159*l)*min(1.,far/60.);
+  vec2 at=mix(a.xy,b.xy,e), way=(b.xy-a.xy)/max(far,1.);
+  at+=air*(vec2(-way.y,way.x)*(aSeed.z-.5)*far*.34+(aSeed.xy-.5)*34.);
+  float right=mix(a.z,b.z,smoothstep(.3,.7,l));
+  return Place(at, 0., mix(uRoute.y/uKeep,min(uRoute.y,2.4),air), 0., mix(vec3(1.),INK,right), clamp(1.-at.y/uRes.y+aSeed.x*.2-.1,0.,1.));
+}
+
 Place graphAt(){
   int kind=int(floor(aGraph.w/256.)); float id=mod(aGraph.w,256.);
   vec3 c=kind==0?vec3(.725,.78,.953):kind==1?vec3(.396,.525,.91):kind==2?vec3(.105,.239,.733):INK;
@@ -124,6 +142,7 @@ Place placeAt(int i, float leaving){
   if(i==0) return knightAt(leaving);
   if(i==1) return boardAt();
   if(i==2) return landAt();
+  if(i==3) return routeAt();
   return graphAt();
 }
 
@@ -146,8 +165,9 @@ void main(){
     square=mix(A.square*(1.-smoothstep(0.,.14,l)),B.square,smoothstep(.86,1.,l));
     c=mix(A.color,B.color,smoothstep(.30,.95,l));
     z=mix(A.z,B.z,e);
-    // On its way over the paper, a point has to be dark enough to see.
+    // On its way over the amber, a point has to be dark enough to see.
     if(uFrom==2) c=mix(c,mix(INK,B.color,smoothstep(.75,1.,l)),smoothstep(-6.,6.,at.y-uTide));
+    if(uFrom==3) c=mix(mix(INK,A.color,1.-smoothstep(0.,.12,l)),B.color,smoothstep(.55,1.,l));
   } else if(uFrom==2) c=mix(c,INK,smoothstep(-6.,6.,at.y-uTide));
 
   vC=c; vSq=square;

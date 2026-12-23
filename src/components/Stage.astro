@@ -4,6 +4,7 @@ import CaseGraph from '@/components/CaseGraph.astro';
 import Picks from '@/components/Picks.astro';
 import { FEN, MOVES, at, layout, piecesUrl, pieceUrl } from '@/lib/chess';
 import { FIRST, LEGAL, because } from '@/lib/graph';
+import { STOPS, answer } from '@/lib/route';
 import { RESUME_PATH, SITE } from '@/lib/site';
 
 const place = (square: string) => `left:${at(square).x * 12.5}%;top:${at(square).y * 12.5}%`;
@@ -15,6 +16,7 @@ for (const m of MOVES) delete fixed[m.from];
 <div class="stage" id="stage">
   <div class="track" aria-hidden="true">
     <div class="backdrop">
+      <div class="tide" id="tide-amber"></div>
       <div class="tide" id="tide-paper"></div>
       <canvas id="crowd"></canvas>
     </div>
@@ -173,6 +175,48 @@ for (const m of MOVES) delete fixed[m.from];
         </div>
       </div>
       <p class="tag" id="tag" aria-hidden="true" hidden></p>
+    </div>
+  </section>
+
+  <section
+    class="scene route"
+    data-ground="amber"
+    id="router"
+    aria-labelledby="route-title"
+    style="--stay:80;--go:140"
+  >
+    <div class="pin">
+      <div class="frame">
+        <div class="words">
+          <h2 id="route-title">What does a wrong answer cost you?</h2>
+          <p>
+            RouteWise picks one of 13 AI models for each question. When mistakes are cheap it
+            uses cheap models, and when they aren’t it pays for better ones.
+          </p>
+          <Picks name="route" chosen={STOPS[0].id} options={STOPS} />
+          <div class="answer" id="route-answer" aria-live="polite">
+            <Fragment set:html={answer(STOPS[0])} />
+          </div>
+          <p class="more">
+            Each dot is one of 3,738 benchmark questions. Dark ones were answered right.{' '}
+            <a href="/projects/llm-router">How it chooses</a>
+          </p>
+        </div>
+        <div class="slot" data-slot="route">
+          <noscript>
+            <img
+              class="poster"
+              src="/particles/route-still.webp"
+              alt="Thousands of dots in groups, one group for each AI model"
+              width="900"
+              height="900"
+              loading="lazy"
+            />
+          </noscript>
+          <canvas id="route-still" aria-hidden="true"></canvas>
+          <div class="names" id="route-names" aria-hidden="true"></div>
+        </div>
+      </div>
     </div>
   </section>
 

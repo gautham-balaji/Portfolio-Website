@@ -4,6 +4,7 @@ import { boardPixels, chessScene } from './chessScene';
 import { LAND_TILT, LAND_TURN, crowd, type Boxes } from './crowd';
 import { grains } from './grains';
 import { legalScene } from './legalScene';
+import { loadRoute, routeScene } from './routeScene';
 import { loadLand, valleyScene } from './valleyScene';
 
 const root = document.documentElement;
@@ -23,13 +24,15 @@ const chess = chessScene((move) => {
   if (points) void boardPixels(points.side, move).then(points.setBoard);
 });
 const valley = valleyScene(land);
+const route = routeScene(loadRoute());
 const legal = legalScene();
-const acts = [null, chess, valley, legal];
+const acts = [null, chess, valley, route, legal];
 
 async function start() {
   const stage = document.getElementById('stage')!;
   const backdrop = stage.querySelector<HTMLElement>('.backdrop')!;
   const canvas = document.getElementById('crowd') as HTMLCanvasElement;
+  const amber = document.getElementById('tide-amber')!;
   const paper = document.getElementById('tide-paper')!;
   const cue = document.getElementById('cue')!;
   const scenes = [...stage.querySelectorAll<HTMLElement>('.scene')];
@@ -83,6 +86,7 @@ async function start() {
         // A phone has little height left over, so the land may run off the bottom.
         scale: innerWidth > 820 ? Math.min(l.w * 0.86, l.h * 1.16) : Math.min(l.w, l.h * 1.55),
       },
+      route: inPin('route'),
       graph: {
         x: g.x + (g.w - unit * GRAPH_W) / 2,
         y: g.y + (g.h - unit * GRAPH_H) / 2,
@@ -90,11 +94,12 @@ async function start() {
       },
     };
     p.resize(boxes);
+    route.fit();
     dust.measure();
     chess.draw();
   }
 
-  /** How far through the four pictures the page is scrolled: 0 to 3. */
+  /** How far through the five pictures the page is scrolled: 0 to 4. */
   function goal() {
     for (let k = 1; k < scenes.length; k++) {
       const from = tops[k]! - go[k - 1]!;
@@ -105,6 +110,7 @@ async function start() {
   }
 
   measure();
+  route.connect(p);
   let t = goal();
   let was = 0;
   let clock = 0;
@@ -164,14 +170,15 @@ async function start() {
 
     const ground = mix(mix(DEEP, LIFT, smooth(0.2, 0.9, t)), INK, smooth(1.15, 1.8, t));
     backdrop.style.backgroundColor = `rgb(${ground.map(Math.round).join(' ')})`;
-    // Then the paper comes up from below, with the points on top.
-    const rise = boxes.h * (1 - smooth(2.1, 2.9, t));
-    paper.style.transform = `translateY(${rise}px)`;
-    stageIs(rise < 40 ? 'paper' : 'stage');
+    // Then the next two colours come up from below, with the points on top.
+    const rise = [2, 3].map((k) => boxes.h * (1 - smooth(k + 0.1, k + 0.9, t)));
+    amber.style.transform = `translateY(${rise[0]}px)`;
+    paper.style.transform = `translateY(${rise[1]}px)`;
+    stageIs(rise[1]! < 40 ? 'paper' : rise[0]! < 40 ? 'amber' : 'stage');
 
     // Once the board or the graph is whole, the real one takes over and nothing
     // needs drawing.
-    const real = rest === 1 || rest === 3;
+    const real = rest === 1 || rest === 4;
     canvas.style.opacity = real ? '0' : '1';
     if (!real) {
       p.draw(
@@ -184,7 +191,7 @@ async function start() {
           landYaw: LAND_TURN + aimX * 0.16 + Math.sin(clock * 0.21) * 0.05,
           landPitch: LAND_TILT + aimY * 0.06,
           pointer,
-          tide: rise,
+          tide: rise[0]!,
         },
         dt,
       );
@@ -241,6 +248,7 @@ if (root.classList.contains('live')) {
     console.warn('Showing the still version:', error);
     root.classList.remove('live');
     points = null;
+    route.connect(null);
     if (!chess.move()) chess.play('d4');
   });
 }

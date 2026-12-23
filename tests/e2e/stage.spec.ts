@@ -53,6 +53,17 @@ test.describe('with motion', () => {
     await expect(page.locator('[data-picks="valley"] [aria-pressed="true"]')).toHaveCount(0);
   });
 
+  test('the router moves the questions when a wrong answer costs more', async ({ page }) => {
+    await page.goto('/');
+    await go(page, 'router');
+    await page.locator('[data-picks="route"] [data-id="ten"]').click();
+    await expect(page.locator('#route-answer')).toContainText('68.2% right for $144');
+    await expect(page.locator('#route-names')).toContainText('GPT-5');
+    await page.locator('[data-picks="route"] [data-id="cent"]').click();
+    await expect(page.locator('#route-answer')).toContainText('49.3% right for $4');
+    await expect(page.locator('#route-names')).not.toContainText('GPT-5');
+  });
+
   test('any judgment can be looked up', async ({ page }) => {
     await page.goto('/');
     await go(page, 'legal');
@@ -104,6 +115,9 @@ test.describe('reduced motion', () => {
     await page.locator('[data-picks="valley"] [data-id="hill"]').click();
     await expect(page.locator('#valley-answer')).toContainText('Rejected');
 
+    await page.locator('[data-picks="route"] [data-id="dollar"]').click();
+    await expect(page.locator('#route-answer')).toContainText('65.8% right for $101');
+    await expect(page.locator('#route-names')).toContainText('GPT-5');
     await page.locator('[data-picks="legal"] [data-id="40"]').click();
     await expect(page.locator('#legal-answer')).toContainText('Contract Act');
   });
@@ -114,7 +128,7 @@ test.describe('without JavaScript', () => {
 
   test('everything can be read', async ({ page }) => {
     await page.goto('/');
-    for (const id of ['work', 'valley', 'legal', 'experience', 'about', 'contact'])
+    for (const id of ['work', 'valley', 'router', 'legal', 'experience', 'about', 'contact'])
       await expect(page.locator(`#${id}`)).toBeVisible();
     await expect(page.locator('#board')).toBeVisible();
   });

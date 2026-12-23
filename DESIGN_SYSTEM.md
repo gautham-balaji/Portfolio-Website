@@ -9,6 +9,7 @@ One idea carries the site: about 83,000 points of light that take each project a
 | Opening | A chess knight | Scroll. The amber words shed grains, and the knight starts to loosen every few seconds until someone does |
 | ExplainMate | A chessboard | Pick one of three moves, or click one of the three highlighted pieces |
 | GeoCounterfactual | A real valley in Kadapa | Flood three places, or click anywhere on the land. The critic's slope rule runs in the page |
+| RouteWise | One dot per benchmark question, grouped by the model that got it | Say what a wrong answer costs and watch the questions change model |
 | Legal NLP | Sixty judgments joined to their courts and laws | Pick any judgment and see its three closest matches |
 
 After that come experience, about and contact as plain sections with no motion.
@@ -28,14 +29,14 @@ Rules for the stage:
 | `--deep` | `#10247d` | Opening, contact, footer, top of case studies |
 | `--lift` | `#1b3dbb` | Chess screen, links to the next project |
 | `--ink` | `#0b1437` | Text on light, valley screen |
-| `--amber` | `#ffc247` | The current choice, the scroll cue |
+| `--amber` | `#ffc247` | The current choice, the scroll cue, RouteWise screen |
 | `--paper` | `#f6f8ff` | Legal NLP screen, reading sections |
 | `--soft` | `#d3ddfb` | Secondary text on blue |
 | `--quiet` | `#3f4c7a` | Secondary text on light |
 
-Amber means "this one" or "look here". Don't use it as decoration.
+Amber means "this one" or "look here". Don't use it as decoration. On the amber screen the marker turns white.
 
-The first three grounds blend into each other. The last one comes up from below with the points on top, so the page is already on paper when the particles end.
+The first three grounds blend into each other. The last two come up from below with the points on top, so the page is already on paper when the particles end.
 
 ## Type
 
@@ -52,8 +53,8 @@ Eyebrow labels, pills, arrows on buttons, numbered sections, cards around everyt
 ## Where things are
 
 - `src/scripts/stage/index.ts` turns scrolling into progress and runs the frame loop.
-- `src/scripts/stage/shaders.ts` places every point in all four shapes.
+- `src/scripts/stage/shaders.ts` places every point in all five shapes.
 - `src/scripts/stage/*Scene.ts` hold what each screen does.
-- `src/lib/graph.ts` finds matches and places the names.
+- `src/lib/route.ts` groups the RouteWise questions; `src/lib/graph.ts` finds matches and places the names.
 - `src/lib/valley.ts` holds the slope rule. `tests/unit/valley.test.ts` checks it against the project's own method.
 - Add a real photo as `src/assets/portrait/gautham.jpg` and it appears in About.

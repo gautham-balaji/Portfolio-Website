@@ -1,0 +1,149 @@
+---
+/** Accuracy against cost: RouteWise at every setting, and each model on its own. */
+import data from '@/data/routeCurves.json';
+
+const W = 460;
+const H = 330;
+const PAD = { left: 46, right: 16, top: 14, bottom: 52 };
+const LOW = 40;
+const HIGH = 70;
+const NAMES: Record<string, string> = {
+  'gpt-5': 'GPT-5',
+  'deepseek-r1-0528': 'DeepSeek R1',
+  'gemini-2.5-pro': 'Gemini 2.5 Pro',
+};
+
+const y = (v: number) => PAD.top + ((HIGH - v) / (HIGH - LOW)) * (H - PAD.top - PAD.bottom);
+const panels = [
+  { title: 'Kinds of question it knows', set: data.known, most: 250, step: 50 },
+  { title: 'Kinds it has never seen', set: data.unseen, most: 125, step: 25 },
+].map(({ title, set, most, step }) => {
+  const x = (v: number) => PAD.left + (v / most) * (W - PAD.left - PAD.right);
+  const curve = set.curve as [number, number][];
+  return {
+    title,
+    path: curve
+      .map(
+        ([cost, right], i) => `${i ? 'L' : 'M'}${x(cost).toFixed(1)} ${y(right).toFixed(1)}`,
+      )
+      .join(''),
+    end: { x: x(curve.at(-1)![0]), y: y(curve.at(-1)![1]) },
+    ticks: Array.from({ length: most / step }, (_, i) => ({ v: i * step, x: x(i * step) })),
+    dots: (set.models as [string, number, number][]).map(([id, cost, right]) => ({
+      x: x(cost),
+      y: y(right),
+      name: NAMES[id],
+      says: `${id}: ${right.toFixed(1)}% right for $${cost.toFixed(0)}`,
+    })),
+  };
+});
+---
+
+<figure>
+  <div class="pair">
+    {panels.map((p, i) => (
+      <div>
+        <h3>{p.title}</h3>
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          role="img"
+          aria-label={
+            i === 0
+              ? 'On kinds of question it knows, RouteWise’s line passes above GPT-5: more right answers for the same money, or the same for less.'
+              : 'On kinds of question it has never seen, RouteWise only reaches GPT-5’s level, and DeepSeek R1 on its own is better and cheaper.'
+          }
+        >
+          {[40, 50, 60, 70].map((v) => (
+            <>
+              <line class="grid" x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} />
+              <text x={PAD.left - 8} y={y(v) + 5} text-anchor="end">
+                {v}%
+              </text>
+            </>
+          ))}
+          {p.ticks.map((t) => (
+            <text x={t.x} y={H - PAD.bottom + 24} text-anchor="middle">
+              ${t.v}
+            </text>
+          ))}
+          <path d={p.path} />
+          {p.dots.map((d) => (
+            <circle class:list={{ named: d.name }} cx={d.x} cy={d.y} r={d.name ? 7 : 5}>
+              <title>{d.says}</title>
+            </circle>
+          ))}
+          {p.dots
+            .filter((d) => d.name)
+            .map((d) => (
+              <text
+                class="name"
+                x={Math.min(d.x, W - 58)}
+                y={d.y + (i && d.name === 'DeepSeek R1' ? -14 : 25)}
+                text-anchor="middle"
+              >
+                {d.name}
+              </text>
+            ))}
+          <text class="ours" x={p.end.x + 8} y={p.end.y - (i ? 12 : 4)}>
+            RouteWise
+          </text>
+        </svg>
+      </div>
+    ))}
+  </div>
+  <figcaption>
+    Right answers against what they cost, averaged over five random splits. The line is
+    RouteWise as a wrong answer gets more expensive. Each dot is one model used for everything.
+  </figcaption>
+</figure>
+
+<style>
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 28px 40px;
+  }
+  h3 {
+    margin-bottom: 10px;
+    font-size: 21px;
+  }
+  svg {
+    width: 100%;
+    overflow: visible;
+  }
+  .grid {
+    stroke: var(--hair);
+    stroke-width: 1.5;
+  }
+  path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 4;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  circle {
+    fill: var(--mid);
+    stroke: var(--paper);
+    stroke-width: 2;
+  }
+  circle.named {
+    fill: var(--lift);
+  }
+  text {
+    fill: var(--quiet);
+    font-size: 16px;
+  }
+  .name,
+  .ours {
+    fill: var(--lift);
+    font-weight: 700;
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+  }
+  .ours {
+    fill: var(--ink);
+  }
+</style>
