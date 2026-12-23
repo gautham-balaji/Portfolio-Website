@@ -67,11 +67,12 @@ test.describe('with motion', () => {
   test('any judgment can be looked up', async ({ page }) => {
     await page.goto('/');
     await go(page, 'legal');
-    await page.locator('[data-picks="legal"] [data-id="27"]').click();
-    await expect(page.locator('#legal-answer')).toContainText('IPC section 498A');
+    await page.locator('[data-picks="legal"] [data-id="2011_I_16"]').click();
+    await expect(page.locator('#legal-answer')).toContainText('Prevention of Corruption Act');
 
-    await page.locator('#legal svg circle').nth(6).click({ force: true });
-    await expect(page.locator('#legal-answer')).toContainText('IPC section 304');
+    // Dowry deaths: not one of the three choices, so it has to be found on the graph.
+    await page.locator('#legal circle[data-id="2012_S_270"]').click({ force: true });
+    await expect(page.locator('#legal-answer')).toContainText('Sections 498A and 304B');
     await expect(page.locator('#legal svg .hot.judgment')).toHaveCount(3);
     await expect(page.locator('[data-picks="legal"] [aria-pressed="true"]')).toHaveCount(0);
   });
@@ -118,8 +119,8 @@ test.describe('reduced motion', () => {
     await page.locator('[data-picks="route"] [data-id="dollar"]').click();
     await expect(page.locator('#route-answer')).toContainText('65.8% right for $101');
     await expect(page.locator('#route-names')).toContainText('GPT-5');
-    await page.locator('[data-picks="legal"] [data-id="40"]').click();
-    await expect(page.locator('#legal-answer')).toContainText('Contract Act');
+    await page.locator('[data-picks="legal"] [data-id="2011_S_308"]').click();
+    await expect(page.locator('#legal-answer')).toContainText('Land Acquisition Act');
   });
 });
 

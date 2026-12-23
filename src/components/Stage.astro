@@ -232,18 +232,19 @@ for (const m of MOVES) delete fixed[m.from];
         <div class="words">
           <h2 id="legal-title">Legal NLP finds the related case</h2>
           <p>
-            It reads a judgment, joins it to its court and the laws it applies, and finds the
-            three closest in meaning. Pick any small dot to see its three.
+            It reads a real judgment, works out which laws it applies and which cases it cites,
+            and finds the three most like it. Pick any small dot to see its three.
           </p>
-          <Picks name="legal" chosen={String(FIRST)} options={LEGAL} />
+          <Picks name="legal" chosen={LEGAL[0].id} options={LEGAL} />
           <div class="answer" id="legal-answer" aria-live="polite">
             <Fragment set:html={because(FIRST)} />
           </div>
           <p class="more">
             <span class="roomy">
-              A prototype in spaCy and NetworkX, tested on 60 judgments we generated.{' '}
+              These are 50 Supreme Court judgments. The closest match is from the same area of
+              law 64% of the time, against 20% by chance.{' '}
             </span>
-            <a href="/projects/legal-nlp">What works and what doesn’t</a>
+            <a href="/projects/legal-nlp">How it reads them</a>
           </p>
         </div>
         <div class="slot">

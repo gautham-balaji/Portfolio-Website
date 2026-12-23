@@ -6,16 +6,15 @@ import CaseGraph from '@/components/CaseGraph.astro';
 <CaseLayout slug="legal-nlp">
   <section aria-labelledby="graph">
     <div>
-      <h2 id="graph">Sixty judgments, joined up</h2>
+      <h2 id="graph">Fifty real judgments, joined up</h2>
       <p>
-        Small dots are judgments. Dark dots are courts and blue ones are laws. The big yellow
-        judgment is the one being looked up, and the other three are its closest matches in
-        meaning.
+        Small dots are Supreme Court judgments from 1953 to 2015. Dark dots are acts. The blue
+        ones are the sections, articles and earlier cases that at least two judgments share.
       </p>
       <p>
-        The dark lines show what they turned out to share. All four come from the Mumbai High
-        Court and apply Article 14. You can look up the rest on the{' '}
-        <a href="/#legal">homepage</a>.
+        The big yellow dot is a fight over the trade mark “Field Marshal”. The dark lines show
+        what it shares with its three closest matches, which are about trade marks and brand
+        names too. You can look up the rest on the <a href="/#legal">homepage</a>.
       </p>
     </div>
     <CaseGraph />
@@ -25,39 +24,107 @@ import CaseGraph from '@/components/CaseGraph.astro';
     <h2 id="how">How it finds a match</h2>
     <ol class="steps">
       <li>
-        <strong>Pick out the facts</strong>
-        spaCy and a set of patterns find the court, the judge, the parties and the laws in each
-        judgment.
+        <strong>Find the laws</strong>
+        Every section is tied to its act, because Section 34 of the Penal Code and Section 34
+        of the Arbitration Act have nothing in common. When a judgment starts calling something
+        “the Act”, it keeps track of which act that is.
       </li>
       <li>
-        <strong>Join them up</strong>
-        Every judgment is linked to what it mentions in one NetworkX graph.
+        <strong>Find the cases it cites</strong>
+        The same case can go by its name or by any of several report numbers. It counts as one.
       </li>
       <li>
-        <strong>Search two ways</strong>
-        One score is for similar meaning, from sentence embeddings. The other is for shared
-        courts, judges and laws, where the laws that matter most in the graph count for more.
+        <strong>Read for meaning</strong>A small language model compares the judgments passage
+        by passage, so nothing is skipped however long they are.
       </li>
       <li>
-        <strong>Combine the two</strong>
-        Meaning is meant to count for 60% and connection for 40%. That step doesn’t work yet.
+        <strong>Add it up</strong>
+        Sharing a rare section counts for much more than both mentioning the Constitution. Each
+        match comes with the laws and cases the two have in common.
       </li>
     </ol>
   </section>
 
-  <section aria-labelledby="limits">
-    <h2 id="limits">What works and what doesn’t</h2>
+  <section aria-labelledby="real">
+    <h2 id="real">It scored 100%, until it read real judgments</h2>
     <div>
-      <p>The search by meaning works end to end in a small Streamlit app.</p>
       <p>
-        The search by connection doesn’t join up with it. The two sides name the same judgment
-        differently, so no judgment ever gets both scores and the final list is just the two
-        lists mixed together. That turned up while checking this page.
+        The first version was tested on 60 judgments made from three templates, and got
+        everything right. Real ones run to about 5,000 words and were written by judges, not by
+        us. On those it fell apart, so most of it was rebuilt.
+      </p>
+      <table class="stack">
+        <thead>
+          <tr>
+            <th>On real judgments</th>
+            <th>First version</th>
+            <th>Now</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Sections found</th>
+            <td data-is="First version">22 of 77</td>
+            <td data-is="Now">
+              <b>77 of 77</b>
+            </td>
+          </tr>
+          <tr>
+            <th>Tied to the right law</th>
+            <td data-is="First version">It didn’t try</td>
+            <td data-is="Now">
+              <b>72 of 77</b>
+            </td>
+          </tr>
+          <tr>
+            <th>Closest match is from the same area of law</th>
+            <td data-is="First version">34%</td>
+            <td data-is="Now">
+              <b>64%</b>
+            </td>
+          </tr>
+          <tr>
+            <th>Area of law guessed right</th>
+            <td data-is="First version">9 of 50</td>
+            <td data-is="Now">
+              <b>32 of 50</b>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Picking matches at random gets 20%. The 9 of 50 came from calling every judgment
+        constitutional.
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="wrong">
+    <h2 id="wrong">What had gone wrong</h2>
+    <div>
+      <p>
+        It was meant to add up two searches, one by meaning and one by shared laws. But one
+        called a judgment by its number and the other by its name, so no judgment ever got both
+        scores. Nothing crashed. The list just came out as two lists mixed together.
       </p>
       <p>
-        It has only been tested on 60 judgments we generated ourselves. It sorts them into
-        criminal, civil and constitutional without a mistake, but generated text is easy to
-        sort, so that says very little about real ones.
+        The search by meaning also read only the first 200 words or so. Now every judgment has
+        one name everywhere, and a test fails if the searches ever stop agreeing on it.
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="limits">
+    <h2 id="limits">What it can’t tell you yet</h2>
+    <div>
+      <p>
+        Fifty judgments is a small set, and being from the same area of law is a rough stand-in
+        for being related. No lawyer has marked which of these belong together. The sentences
+        for the first two rows were labelled by an AI model, not by a lawyer.
+      </p>
+      <p>
+        Constitutional cases are its weak spot. It names the area right for one in nine,
+        because they can be about almost anything.
       </p>
       <p>The code isn’t published yet.</p>
     </div>

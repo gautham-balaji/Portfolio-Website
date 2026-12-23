@@ -1,7 +1,7 @@
 /**
- * The 60 generated judgments Legal NLP was tested on, joined to their courts
- * and laws. `near` holds each one's three closest in meaning, from the
- * project's own sentence embeddings.
+ * The 50 real Supreme Court judgments that Legal NLP was tested on, joined to the
+ * laws and cases that at least two of them share. The matches, and the laws that
+ * explain them, are the project's own output.
  */
 import data from '@/data/judgments.json';
 
@@ -9,13 +9,16 @@ export interface Node {
   x: number;
   y: number;
   kind: string;
+  /** How many judgments are joined to it. */
   size: number;
-  /** Laws and courts only. */
+  /** Laws and cited cases only. */
   name?: string;
-  /** Judgments only: numbers of other nodes. */
-  law?: number;
-  court?: number;
+  /** Judgments only. `near` is its three closest, `why` what it shares with each. */
+  id?: string;
+  year?: number;
+  area?: string;
   near?: number[];
+  why?: number[][];
 }
 
 export const WIDTH = data.width;
@@ -23,45 +26,47 @@ export const HEIGHT = data.height;
 export const nodes = data.nodes as Node[];
 export const edges = data.edges as [number, number][];
 
-/** The judgment shown first: Article 14, Mumbai High Court. */
-export const FIRST = 69;
+export const at = (id: string) => nodes.findIndex((n) => n.id === id);
+
+/** The judgment shown first: two firms fighting over a trade mark. */
+export const FIRST = at('2008_P_8');
 
 export const LEGAL = [
-  { id: '69', label: 'An equality case', short: 'Equality' },
-  { id: '27', label: 'A cruelty case', short: 'Cruelty' },
-  { id: '40', label: 'A contract case', short: 'Contract' },
+  { id: '2008_P_8', label: 'A trade mark fight', short: 'Brand' },
+  { id: '2011_S_308', label: 'Farmland taken for a jail', short: 'Land' },
+  { id: '2011_I_16', label: 'A bribery case', short: 'Bribery' },
 ] as const;
 
-export const radius = (n: Node) => (n.kind === 'judgment' ? 5.5 : 6 + Math.sqrt(n.size) * 2.6);
+export function radius(n: Node) {
+  if (n.kind === 'judgment') return 5.5;
+  return n.kind === 'act' ? 5 + Math.sqrt(n.size) * 2.5 : 4 + Math.sqrt(n.size) * 1.6;
+}
 
-/** Which lines and dots explain a judgment's matches. */
+/** A judgment's matches, and the lines through the laws they share with it. */
 export function lit(i: number) {
-  const me = nodes[i]!;
-  const near = me.near!;
-  const shared = [me.law!, me.court!];
-  const group = [i, ...near];
-  return {
-    near,
-    shared,
-    lines: edges.map(
-      ([a, b]) =>
-        (group.includes(a) && shared.includes(b)) || (group.includes(b) && shared.includes(a)),
-    ),
-  };
+  const { near = [], why = [] } = nodes[i]!;
+  const lines = new Map<string, [number, number]>();
+  why.forEach((shared, k) => {
+    for (const law of shared)
+      for (const judgment of [i, near[k]!]) lines.set(`${judgment}-${law}`, [judgment, law]);
+  });
+  return { near, shared: [...new Set(why.flat())], lines: [...lines.values()] };
 }
 
 /**
- * Which names fit without running into each other, for the judgment picked. Its
- * own law and court come first, then the busiest ones.
+ * Which names fit without running into each other, for the judgment picked. The
+ * laws it shares come first, then the busiest ones.
  */
 export function names(i: number) {
   const { shared, near } = lit(i);
+  const first = nodes[i]!.why![0]!;
   const named = nodes.map((_, k) => k).filter((k) => nodes[k]!.name);
   const picked = [i, ...near];
   const order = named
-    .filter((k) => shared.includes(k) || nodes[k]!.size > 2)
+    .filter((k) => shared.includes(k) || nodes[k]!.size > 4)
     .sort(
       (a, b) =>
+        Number(first.includes(b)) - Number(first.includes(a)) ||
         Number(shared.includes(b)) - Number(shared.includes(a)) ||
         nodes[b]!.size - nodes[a]!.size,
     );
@@ -69,7 +74,7 @@ export function names(i: number) {
   const out = new Map<number, { x: number; y: number; anchor: string }>();
   for (const k of order) {
     const n = nodes[k]!;
-    const long = n.name!.length * 9;
+    const long = short(n).length * 9;
     const gap = radius(n) + 8;
     const hits = (box: number[], m: number) => {
       const r = (picked.includes(m) ? 13 : radius(nodes[m]!)) + 1;
@@ -99,8 +104,8 @@ export function names(i: number) {
         const key = under.filter((m) => named.includes(m) || picked.includes(m)).length;
         return { ...at, box, free, key, cost: under.length + key * 10 };
       })
-      // The names that explain the match are always there, even if they cover a dot.
-      .filter((at) => at.free && (at.key === 0 || shared.includes(k)))
+      // The names that explain the closest match are always there, even if they cover a dot.
+      .filter((at) => at.free && (at.key === 0 || first.includes(k)))
       .sort((p, q) => p.cost - q.cost)[0];
     if (!best) continue;
     taken.push(best.box);
@@ -109,24 +114,41 @@ export function names(i: number) {
   return out;
 }
 
-const COUNT = ['None', 'One', 'Two', 'All three'];
+/** On the drawing a section goes by its number and a case by its first party. */
+export const short = (n: Node) =>
+  n.kind === 'act' ? n.name! : n.name!.split(n.kind === 'case' ? ' v ' : ',')[0]!;
+
+const list = (all: string[]) => all.join(' and ');
+
+/** "Sections 46 and 56 of the Trade and Merchandise Marks Act" */
+function phrase(shared: number[]) {
+  const acts = new Map<string, string[]>();
+  const rest: string[] = [];
+  for (const { kind, name } of shared.map((k) => nodes[k]!)) {
+    const [part, act] = name!.split(', ');
+    if (kind === 'act') rest.push(`the ${name}`);
+    else if (kind === 'case') rest.push(name!);
+    else {
+      const of = act ?? 'Constitution';
+      acts.set(of, [...(acts.get(of) ?? []), part!]);
+    }
+  }
+  const sections = [...acts].map(([act, parts]) => {
+    const [word] = parts[0]!.split(' ');
+    const numbers = parts.map((p) => p.split(' ')[1]!);
+    return `${word}${numbers.length > 1 ? 's' : ''} ${list(numbers)} of the ${act}`;
+  });
+  return list([...sections, ...rest]);
+}
 
 export function because(i: number) {
-  const me = nodes[i]!;
-  const near = me.near!.map((n) => nodes[n]!);
-  const law = near.filter((n) => n.law === me.law).length;
-  const court = near.filter((n) => n.court === me.court).length;
-  const where = nodes[me.court!]!.name!.replace(
-    /^(Mumbai|Delhi|Madras|Karnataka|Supreme|District|Sessions)/,
-    'the $1',
-  );
-  const does = law === 1 ? 'applies' : 'apply';
-  const comes = court === 1 ? 'comes' : 'come';
+  const { near, why } = nodes[i]!;
+  const shared = why![0]!;
   return (
-    `<p><strong>${nodes[me.law!]!.name}</strong><br>` +
-    (law === 3 && court === 3
-      ? `All three matches apply it too, and all three come from ${where}.`
-      : `${COUNT[law]} of its matches ${does} it too. ${COUNT[court]} ${comes} from ${where}.`) +
+    `<p><strong>The closest is from ${nodes[near![0]!]!.year}</strong><br>` +
+    (shared.length
+      ? `Both rely on ${phrase(shared)}.`
+      : 'They share no laws, so it matched on meaning alone.') +
     '</p>'
   );
 }

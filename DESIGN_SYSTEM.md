@@ -10,7 +10,7 @@ One idea carries the site: about 83,000 points of light that take each project a
 | ExplainMate | A chessboard | Pick one of three moves, or click one of the three highlighted pieces |
 | GeoCounterfactual | A real valley in Kadapa | Flood three places, or click anywhere on the land. The critic's slope rule runs in the page |
 | RouteWise | One dot per benchmark question, grouped by the model that got it | Say what a wrong answer costs and watch the questions change model |
-| Legal NLP | Sixty judgments joined to their courts and laws | Pick any judgment and see its three closest matches |
+| Legal NLP | Fifty real judgments joined to the laws and cases they share | Pick any judgment and see its three closest matches |
 
 After that come experience, about and contact as plain sections with no motion.
 

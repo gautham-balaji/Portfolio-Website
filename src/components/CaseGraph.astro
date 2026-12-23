@@ -1,9 +1,9 @@
 ---
 /**
- * The 60 generated judgments Legal NLP was tested on, each joined to its court
- * and the law it applies. One is picked out with its closest matches.
+ * Fifty real judgments joined to the laws and cases they share. One is picked out
+ * with its closest matches.
  */
-import { FIRST, HEIGHT, WIDTH, edges, lit, names, nodes, radius } from '@/lib/graph';
+import { FIRST, HEIGHT, WIDTH, edges, lit, names, nodes, radius, short } from '@/lib/graph';
 
 const { near, shared, lines } = lit(FIRST);
 const named = names(FIRST);
@@ -13,23 +13,23 @@ const named = names(FIRST);
   viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
   data-slot="graph"
   role="img"
-  aria-label="A network of 60 judgments joined to the courts that decided them and the laws they apply. One judgment and its three closest matches are picked out in yellow."
+  aria-label="A network of 50 judgments joined to the laws they apply and the cases they cite. One judgment and its three closest matches are picked out in yellow, with lines to what they share."
 >
-  {edges.map(([a, b], i) => (
-    <line
-      class:list={{ hot: lines[i] }}
-      x1={nodes[a]!.x}
-      y1={nodes[a]!.y}
-      x2={nodes[b]!.x}
-      y2={nodes[b]!.y}
-    />
+  {edges.map(([a, b]) => (
+    <line x1={nodes[a]!.x} y1={nodes[a]!.y} x2={nodes[b]!.x} y2={nodes[b]!.y} />
   ))}
+  <g class="hot">
+    {lines.map(([a, b]) => (
+      <line x1={nodes[a]!.x} y1={nodes[a]!.y} x2={nodes[b]!.x} y2={nodes[b]!.y} />
+    ))}
+  </g>
   {nodes.map((n, i) => (
     <circle
       class:list={[
         n.kind,
         { me: i === FIRST, hot: near.includes(i), why: shared.includes(i) },
       ]}
+      data-id={n.id}
       cx={n.x}
       cy={n.y}
       r={radius(n)}
@@ -47,7 +47,7 @@ const named = names(FIRST);
         text-anchor={at?.anchor}
         visibility={at ? undefined : 'hidden'}
       >
-        {n.name}
+        {short(n)}
       </text>
     );
   })}
@@ -62,7 +62,7 @@ const named = names(FIRST);
     stroke: #b9c7f3;
     stroke-width: 1.2;
   }
-  line.hot {
+  .hot :global(line) {
     stroke: var(--ink);
     stroke-width: 2.2;
   }
@@ -72,10 +72,11 @@ const named = names(FIRST);
     transform-origin: center;
     transition: transform 0.25s var(--out);
   }
-  .law {
+  .section,
+  .case {
     fill: var(--lift);
   }
-  .court {
+  .act {
     fill: var(--ink);
   }
   .judgment.over {

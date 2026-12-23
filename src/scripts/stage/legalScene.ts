@@ -1,4 +1,4 @@
-import { FIRST, HEIGHT, LEGAL, WIDTH, because, lit, names, nodes } from '@/lib/graph';
+import { FIRST, HEIGHT, WIDTH, at, because, lit, names, nodes } from '@/lib/graph';
 import { picks } from './picks';
 
 export interface LegalView {
@@ -9,32 +9,42 @@ export function legalScene() {
   const svg = document.querySelector<SVGSVGElement>('#legal svg')!;
   const says = document.getElementById('legal-answer')!;
   const dots = [...svg.querySelectorAll('circle')];
-  const lines = [...svg.querySelectorAll('line')];
+  const hot = svg.querySelector('.hot')!;
   const labels = [...svg.querySelectorAll('text')];
   let view: LegalView | null = null;
   let now = FIRST;
 
-  const choices = picks('legal', (id) => show(Number(id)));
+  const choices = picks('legal', (id) => show(at(id)));
 
   function show(i: number) {
     now = i;
-    const { near, shared, lines: on } = lit(i);
+    const { near, shared, lines } = lit(i);
     dots.forEach((dot, k) => {
       dot.classList.toggle('me', k === i);
       dot.classList.toggle('hot', near.includes(k));
       dot.classList.toggle('why', shared.includes(k));
     });
-    lines.forEach((line, k) => line.classList.toggle('hot', on[k]));
+    hot.replaceChildren(
+      ...lines.map(([a, b]) => {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        const [from, to] = [nodes[a]!, nodes[b]!];
+        line.setAttribute('x1', String(from.x));
+        line.setAttribute('y1', String(from.y));
+        line.setAttribute('x2', String(to.x));
+        line.setAttribute('y2', String(to.y));
+        return line;
+      }),
+    );
     const fits = names(i);
     for (const label of labels) {
       const k = Number(label.dataset.node);
-      const at = fits.get(k);
-      label.setAttribute('visibility', at ? 'visible' : 'hidden');
+      const spot = fits.get(k);
+      label.setAttribute('visibility', spot ? 'visible' : 'hidden');
       label.classList.toggle('why', shared.includes(k));
-      if (!at) continue;
-      label.setAttribute('x', String(at.x));
-      label.setAttribute('y', String(at.y));
-      label.setAttribute('text-anchor', at.anchor);
+      if (!spot) continue;
+      label.setAttribute('x', String(spot.x));
+      label.setAttribute('y', String(spot.y));
+      label.setAttribute('text-anchor', spot.anchor);
     }
     says.innerHTML = because(i);
     view?.light(i, near);
@@ -72,7 +82,7 @@ export function legalScene() {
     const i = under(event);
     if (i < 0) return;
     choices.touch();
-    choices.show(LEGAL.some((o) => Number(o.id) === i) ? String(i) : '');
+    choices.show(nodes[i]!.id!);
     show(i);
   });
 
@@ -82,7 +92,7 @@ export function legalScene() {
       v.light(now, nodes[now]!.near!);
     },
     arrive() {
-      choices.demo('40', 2600);
+      choices.demo('2011_S_308', 2600);
     },
     leave: choices.rest,
   };

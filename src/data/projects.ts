@@ -43,8 +43,8 @@ export const PROJECTS = [
     name: 'Legal NLP',
     headline: 'Legal NLP finds the related case',
     summary:
-      'A prototype that joins court judgments to the courts, judges and laws they mention, and finds the ones closest in meaning.',
-    made: 'Python, spaCy and NetworkX. Built with Naren Kumar and Jane Bernice in 2026.',
+      'It reads Indian court judgments, joins them up by the laws they apply and the cases they cite, and finds the ones most like each other.',
+    made: 'Python, sentence embeddings and NetworkX. Built with Naren Kumar and Jane Bernice in 2026.',
   },
 ] as const satisfies readonly Project[];
 

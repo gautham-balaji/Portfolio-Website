@@ -53,7 +53,7 @@ function dice(seed: number) {
 
 /**
  * Points for the judgments and the lines between them: x, y and size in the
- * drawing's own units, then what it is (0 line, 1 judgment, 2 law, 3 court)
+ * drawing's own units, then what it is (0 line, 1 judgment, 2 section or case, 3 act)
  * times 256 plus which one.
  */
 function graphPoints(n: number, rnd: () => number) {
@@ -89,7 +89,7 @@ function graphPoints(n: number, rnd: () => number) {
     } else {
       const k = dot();
       const node = nodes[k]!;
-      const kind = node.kind === 'judgment' ? 1 : node.kind === 'law' ? 2 : 3;
+      const kind = node.kind === 'judgment' ? 1 : node.kind === 'act' ? 3 : 2;
       const r = (radius(node) - 0.7) * Math.sqrt(rnd());
       const a = rnd() * 6.2832;
       out.set(
