@@ -1,0 +1,139 @@
+---
+import CaseLayout from '@/layouts/CaseLayout.astro';
+import Compare from '@/components/case/Compare.astro';
+import today from '@/assets/projects/kadapa/today.jpg';
+import dams from '@/assets/projects/kadapa/dams.jpg';
+---
+
+<CaseLayout slug="geocounterfactual">
+  <section aria-labelledby="see">
+    <div>
+      <h2 id="see">Three dams in Kadapa</h2>
+      <p>
+        On the left is a valley in Andhra Pradesh as Sentinel-2 sees it. On the right is the
+        same valley after asking for three check-dams. Blue marks where they would hold water,
+        about 5 hectares in all.
+      </p>
+      <p>This one passed the critic first time. Drag to compare.</p>
+    </div>
+    <Compare
+      before={today}
+      after={dams}
+      beforeLabel="Today"
+      afterLabel="With three dams"
+      alt="Satellite picture of a valley in Kadapa: a brown ridge running from top left to bottom right with fields on both sides"
+    />
+  </section>
+
+  <section aria-labelledby="how">
+    <h2 id="how">How a picture gets made</h2>
+    <ol class="steps">
+      <li>
+        <strong>Read the request</strong>A language model turns “build 3 check-dams” into a
+        plan with numbers in it.
+      </li>
+      <li>
+        <strong>Work out what the land allows</strong>
+        Ordinary arithmetic on height, slope and drainage decides where water can sit and how
+        much greener the ground around it can get.
+      </li>
+      <li>
+        <strong>Draw it</strong>
+        Stable Diffusion 1.5, fine-tuned on satellite pictures of Indian watersheds, paints the
+        change.
+      </li>
+      <li>
+        <strong>Check it</strong>
+        The critic tests the picture against four rules. If one breaks, the picture goes back
+        to be drawn again with a note of what was wrong.
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="rules">
+    <h2 id="rules">The critic’s four rules</h2>
+    <div>
+      <ul>
+        <li>Water can’t rest on a slope steeper than 2.5°.</li>
+        <li>Plants can’t grow faster than the land allows.</li>
+        <li>New green has to reflect light the way real plants do.</li>
+        <li>Land outside the work has to stay as it was.</li>
+      </ul>
+      <p>
+        It’s NumPy, not another model. A learned critic would be as hard to trust as the thing
+        it’s checking. In one recorded run it sent back a new forest because 206 pixels were
+        green to the eye but didn’t reflect infrared light like leaves.
+      </p>
+      <p>
+        The valley on the <a href="/#valley">homepage</a> runs the first rule in your browser,
+        on the same elevation data.
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="results">
+    <h2 id="results">Does the critic help?</h2>
+    <div>
+      <table>
+        <thead>
+          <tr>
+            <th>Pictures that broke a rule</th>
+            <th>Critic only watching</th>
+            <th>Critic sending back</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Stable Diffusion 1.5</th>
+            <td>7%</td>
+            <td>
+              <b>3%</b>
+            </td>
+          </tr>
+          <tr>
+            <th>My fine-tuned version</th>
+            <td>13%</td>
+            <td>
+              <b>3%</b>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        That’s 30 runs in each box, so these are differences of a few pictures. It’s a good
+        sign and not proof yet. Fine-tuning made the pictures break rules more often, not less,
+        which is the best argument for keeping the critic.
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="rain">
+    <h2 id="rain">A wet year looks just like a dam that works</h2>
+    <div>
+      <p>
+        To teach the model what a new dam does, I needed places where water appeared and
+        stayed. But satellites show more water after any good monsoon. Without correcting for
+        that, it would have learned from rain.
+      </p>
+      <p>
+        So water only counts if it’s there in at least two of the years 2022 to 2024 and
+        missing all through 2018 to 2020, and rainfall records check that the rain alone
+        doesn’t explain it.
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="limits">
+    <h2 id="limits">What it can’t tell you yet</h2>
+    <div>
+      <p>
+        Nobody has compared its pictures with a dam that was really built. That’s the next
+        test, and until then these are drawings of what’s possible, not forecasts.
+      </p>
+      <p>
+        The slope map has a 30 metre grid, so it misses small steep banks. There’s no
+        evaporation or seepage in the arithmetic either.
+      </p>
+    </div>
+  </section>
+</CaseLayout>

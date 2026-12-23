@@ -5,15 +5,15 @@ import { DEFAULT_OG_IMAGE, SITE } from '@/lib/site';
 
 describe('absoluteUrl', () => {
   it('joins a root-relative path to the site origin', () => {
-    expect(absoluteUrl('/projects/vera')).toBe(`${SITE.url}/projects/vera`);
+    expect(absoluteUrl('/projects/legal-nlp')).toBe(`${SITE.url}/projects/legal-nlp`);
   });
 
   it('adds the missing leading slash', () => {
-    expect(absoluteUrl('projects/vera')).toBe(`${SITE.url}/projects/vera`);
+    expect(absoluteUrl('projects/legal-nlp')).toBe(`${SITE.url}/projects/legal-nlp`);
   });
 
   it('does not double the separator or leave a trailing slash', () => {
-    expect(absoluteUrl('/projects/vera/')).toBe(`${SITE.url}/projects/vera`);
+    expect(absoluteUrl('/projects/legal-nlp/')).toBe(`${SITE.url}/projects/legal-nlp`);
   });
 
   it('keeps the root path as the bare origin', () => {
@@ -29,31 +29,28 @@ describe('absoluteUrl', () => {
 
 describe('buildMeta', () => {
   it('suffixes a page title with the site name', () => {
-    const meta = buildMeta({ title: 'VERA', description: 'd', path: '/projects/vera' });
-    expect(meta.title).toBe(`VERA | ${SITE.name}`);
+    const meta = buildMeta({
+      title: 'Legal NLP',
+      description: 'd',
+      path: '/projects/legal-nlp',
+    });
+    expect(meta.title).toBe(`Legal NLP | ${SITE.name}`);
   });
 
   it('uses the site default title when a page supplies none', () => {
     const meta = buildMeta({ description: 'd', path: '/' });
-    // A comma, not an em dash: this string is the homepage's <title>, its
-    // og:title and its twitter:title, so it is the copy a search result and a
-    // shared link show, and MASTER_CONTENT.md §03 rules out em dashes in
-    // visible copy. Still not the "X | Gautham Balaji" pattern, which is
-    // reserved for pages that supply their own title.
     expect(meta.title).toBe(`${SITE.name}, ${SITE.title}`);
     expect(meta.title).not.toContain('|');
     expect(meta.title).not.toContain('—');
   });
 
   it('derives the canonical URL from the path', () => {
-    const meta = buildMeta({ description: 'd', path: '/projects/vera' });
-    expect(meta.canonical).toBe(`${SITE.url}/projects/vera`);
+    const meta = buildMeta({ description: 'd', path: '/projects/legal-nlp' });
+    expect(meta.canonical).toBe(`${SITE.url}/projects/legal-nlp`);
     expect(meta.ogUrl).toBe(meta.canonical);
   });
 
   it('falls back to the site default image when a page supplies none', () => {
-    // Every page must emit a real preview image (Phase 5): a page that forgets
-    // to pass `ogImage` must never fall back to no image at all.
     const meta = buildMeta({ description: 'd', path: '/' });
     expect(meta.ogImage).toBe(`${SITE.url}${DEFAULT_OG_IMAGE}`);
     expect(meta.twitterCard).toBe('summary_large_image');
@@ -77,7 +74,6 @@ describe('buildMeta', () => {
 
 describe('buildPersonSchema', () => {
   it('lists only the two confirmed profiles', () => {
-    // MASTER_CONTENT.md §01: "Only GitHub and LinkedIn are confirmed profiles."
     const schema = buildPersonSchema();
     expect(schema.sameAs).toEqual([SITE.github, SITE.linkedin]);
     expect(schema.sameAs).toHaveLength(2);

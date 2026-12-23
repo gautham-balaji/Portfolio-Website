@@ -13,14 +13,6 @@ export default tseslint.config(
       'playwright-report/**',
       'test-results/**',
       'coverage/**',
-
-      // Legacy hand-written site, pending removal in a later phase. It is not
-      // part of the new application and is deliberately not linted. Running
-      // ESLint over it reports 11 real errors, including the `isPaused` scope
-      // leak documented in REBUILD_PLAN C-02.
-      'index.html',
-      'styles.css',
-      'script.js',
     ],
   },
 

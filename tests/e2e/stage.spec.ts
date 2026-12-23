@@ -1,0 +1,103 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const go = async (page: Page, id: string) => {
+  await page.evaluate((hash) => {
+    location.hash = '';
+    location.hash = hash;
+  }, id);
+  await expect(page.locator(`#${id}`)).toHaveClass(/settled/, { timeout: 30_000 });
+};
+
+test.describe('with motion', () => {
+  test.slow();
+
+  test('the chess board asks for a move and answers one', async ({ page }) => {
+    await page.goto('/');
+    await go(page, 'work');
+    const choices = page.locator('[data-picks="chess"] button');
+    await expect(choices).toHaveCount(3);
+    await expect(page.locator('#work')).not.toContainText(/first choice|second|third/i);
+
+    await choices.nth(2).click();
+    await expect(choices.nth(2)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#chess-answer')).toContainText('Develops a minor piece');
+  });
+
+  test('clicking the board plays a highlighted piece or points at the choices', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await go(page, 'work');
+    const board = page.locator('#board');
+    const size = (await board.boundingBox())!.width / 8;
+
+    await board.click({ position: { x: size * 4.5, y: size * 2.5 } });
+    await expect(page.locator('[data-picks="chess"]')).toHaveClass(/look/);
+
+    await board.click({ position: { x: size * 1.5, y: size * 7.5 } });
+    await expect(page.locator('[data-picks="chess"] [data-id="Nc3"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  test('the valley judges the buttons and a click on the land', async ({ page }) => {
+    await page.goto('/');
+    await go(page, 'valley');
+    await page.locator('[data-picks="valley"] [data-id="floor"]').click();
+    await expect(page.locator('#valley-answer')).toContainText('Accepted');
+    await page.locator('[data-picks="valley"] [data-id="ravine"]').click();
+    await expect(page.locator('#valley-answer')).toContainText('Rejected');
+
+    await page.locator('#land').click();
+    await expect(page.locator('[data-picks="valley"] [aria-pressed="true"]')).toHaveCount(0);
+  });
+
+  test('“send” only sends at the end', async ({ page }) => {
+    await page.goto('/');
+    await go(page, 'voice');
+    await page.locator('[data-picks="voice"] [data-id="type"]').click();
+    await expect(page.locator('#voice-answer')).toContainText('gets typed', {
+      timeout: 30_000,
+    });
+    await expect(page.locator('#typed')).toHaveText('I will send it tomorrow.');
+    await expect(page.locator('#sent')).toBeHidden();
+
+    await page.locator('[data-picks="voice"] [data-id="send"]').click();
+    await expect(page.locator('#sent')).toHaveText('Sounds good.', { timeout: 30_000 });
+  });
+
+  test('tabbing into a later screen brings it into place', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#top')).toHaveClass(/settled/, { timeout: 30_000 });
+    await page.locator('[data-picks="valley"] button').first().focus();
+    await expect(page.locator('#valley')).toHaveClass(/settled/, { timeout: 30_000 });
+  });
+});
+
+test.describe('reduced motion', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+  test('gets every screen as a still page that still works', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).not.toHaveClass(/live/);
+    await expect(page.locator('#board')).toBeVisible();
+    await expect(page.locator('#chess-answer')).toContainText('Strengthens control');
+
+    await page.locator('[data-picks="valley"] [data-id="hill"]').click();
+    await expect(page.locator('#valley-answer')).toContainText('Rejected');
+    await page.locator('[data-picks="voice"] [data-id="send"]').click();
+    await expect(page.locator('#sent')).toHaveText('Sounds good.');
+  });
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('everything can be read', async ({ page }) => {
+    await page.goto('/');
+    for (const id of ['work', 'valley', 'voice', 'experience', 'about', 'contact'])
+      await expect(page.locator(`#${id}`)).toBeVisible();
+    await expect(page.locator('#board')).toBeVisible();
+  });
+});

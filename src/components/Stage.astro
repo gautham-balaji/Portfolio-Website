@@ -1,0 +1,233 @@
+---
+import '@/styles/stage.css';
+import Picks from '@/components/Picks.astro';
+import { FEN, MOVES, at, layout, piecesUrl, pieceUrl } from '@/lib/chess';
+import { PHRASES } from '@/lib/voice';
+import { RESUME_PATH, SITE } from '@/lib/site';
+
+const place = (square: string) => `left:${at(square).x * 12.5}%;top:${at(square).y * 12.5}%`;
+const first = MOVES[0];
+const fixed = layout();
+for (const m of MOVES) delete fixed[m.from];
+---
+
+<div class="stage" id="stage">
+  <div class="backdrop" aria-hidden="true">
+    <div class="tide" id="tide"></div>
+    <canvas id="crowd"></canvas>
+  </div>
+
+  <section class="scene hero" data-ground="deep" id="top" style="--stay:4;--go:130">
+    <div class="pin">
+      <div class="frame">
+        <div class="slot" data-slot="knight">
+          <img
+            class="poster"
+            src="/particles/knight-still.webp"
+            alt=""
+            width="760"
+            height="1056"
+            loading="lazy"
+          />
+        </div>
+        <div class="words">
+          <h1>{SITE.headline}</h1>
+          <p>
+            I’m a full stack developer at Admrls and a final-year computer science student at
+            VIT Chennai. I graduate in 2027 and I’m open to software engineering roles.
+          </p>
+          <div class="go">
+            <a class="btn" href={RESUME_PATH} download>
+              Download résumé
+            </a>
+            <a class="btn line" href={`mailto:${SITE.email}`}>
+              Email me
+            </a>
+          </div>
+        </div>
+      </div>
+      <a class="cue" id="cue" href="#work">
+        <span>Scroll to take it apart</span>
+        <canvas id="grains" aria-hidden="true"></canvas>
+      </a>
+    </div>
+  </section>
+
+  <section
+    class="scene chess"
+    data-ground="lift"
+    id="work"
+    aria-labelledby="chess-title"
+    style="--stay:80;--go:130"
+  >
+    <div class="pin">
+      <svg class="fan" id="fan" aria-hidden="true"></svg>
+      <div class="frame">
+        <div class="words">
+          <h2 id="chess-title">Pick a move. It tells you why.</h2>
+          <Picks
+            name="chess"
+            chosen={first.san}
+            options={MOVES.map((m) => ({
+              id: m.san,
+              label: m.words,
+              short: m.to,
+              icon: pieceUrl(m.piece),
+            }))}
+          />
+          <div class="answer" id="chess-answer" aria-live="polite">
+            <ul>
+              {first.why.map((w) => (
+                <li>{w}</li>
+              ))}
+            </ul>
+          </div>
+          <p class="more">
+            This is ExplainMate, a chess engine I built with Naren Kumar. It’s 121 times slower
+            than Stockfish. <a href="/projects/chess-engine">How I found that out</a>
+          </p>
+        </div>
+        <div class="slot">
+          <div
+            class="board"
+            id="board"
+            data-slot="board"
+            data-fen={FEN}
+            role="img"
+            aria-label={`Chess board after 1. c4 e5, with ${first.san} played`}
+          >
+            <i class="from slide" style={place(first.from)}></i>
+            <i class="to slide" style={place(first.to)}></i>
+            {MOVES.map((m) => (
+              <i class="can" data-id={m.san} style={place(m.from)} />
+            ))}
+            <img class="all" alt="" src={piecesUrl(fixed)} />
+            {MOVES.map((m, i) => (
+              <img
+                class="slide mv"
+                data-id={m.san}
+                alt=""
+                src={pieceUrl(m.piece)}
+                style={place(i ? m.from : m.to)}
+              />
+            ))}
+            {Array.from({ length: 6 }, (_, k) => (
+              <s style={first.gains[k] && place(first.gains[k])} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section
+    class="scene valley"
+    data-ground="ink"
+    id="valley"
+    aria-labelledby="valley-title"
+    style="--stay:90;--go:130"
+  >
+    <div class="pin">
+      <div class="frame">
+        <div class="words">
+          <h2 id="valley-title">Try to put a lake on a hillside</h2>
+          <p>
+            GeoCounterfactual draws how a real valley could look with new dams, and a critic
+            sends back any picture that breaks physics. This is its first rule, on real
+            elevation from Kadapa, Andhra Pradesh.{' '}
+            <span class="moving"> Click the land to try a spot of your own.</span>
+          </p>
+          <Picks
+            name="valley"
+            options={[
+              { id: 'hill', label: 'Flood a hillside', short: 'Hill' },
+              { id: 'ravine', label: 'Flood a ravine', short: 'Ravine' },
+              { id: 'floor', label: 'Flood the valley floor', short: 'Floor' },
+            ]}
+          />
+          <div class="answer" id="valley-answer" aria-live="polite">
+            <p>
+              Water can’t rest on ground steeper than 2.5°. The blue lines are three dams that
+              passed.
+            </p>
+          </div>
+          <p class="more">
+            <span class="roomy">
+              With the critic on, pictures that break a rule fell from 13% to 3%.{' '}
+            </span>
+            <a href="/projects/geocounterfactual">How it works</a>
+          </p>
+        </div>
+        <div class="slot land" data-slot="land" id="land">
+          <img
+            class="poster"
+            src="/particles/valley-still.webp"
+            alt="The valley seen from the air: a long brown ridge with farmland on both sides"
+            width="1200"
+            height="882"
+            loading="lazy"
+          />
+        </div>
+      </div>
+      <p class="tag" id="tag" aria-hidden="true" hidden></p>
+    </div>
+  </section>
+
+  <section
+    class="scene voice"
+    data-ground="amber"
+    id="voice"
+    aria-labelledby="voice-title"
+    style="--stay:60;--go:0"
+  >
+    <div class="pin">
+      <div class="frame">
+        <div class="words">
+          <h2 id="voice-title">It knows when “send” means send</h2>
+          <p>
+            handy-voice adds spoken commands to Handy, an open source dictation app.
+            <span class="roomy">
+              {' '}
+              It never goes online and has no language model in it, so the same words always do
+              the same thing.
+            </span>{' '}
+            <a href="/projects/handy-voice">How it tells the difference</a>
+          </p>
+          <Picks
+            name="voice"
+            options={PHRASES.map((p) => ({ id: p.id, label: `“${p.said}”` }))}
+          />
+          <div class="answer" id="voice-answer" aria-live="polite">
+            <p>Pick something to say.</p>
+          </div>
+        </div>
+        <div class="slot talk">
+          <div
+            class="window"
+            id="window"
+            role="img"
+            aria-label="A chat window that types what you say"
+          >
+            <div class="tabs">
+              <b>Messages</b>
+              <b class="new">New tab</b>
+            </div>
+            <div class="chat">
+              <p class="them">Does Thursday still work for the review?</p>
+              <p class="me" id="sent" hidden></p>
+            </div>
+            <div class="typing">
+              <span id="typed"></span>
+              <u></u>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="wave" data-slot="wave"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import '@/scripts/stage/index';
+</script>

@@ -1,0 +1,99 @@
+---
+/**
+ * The 60 generated judgments Legal NLP was tested on, each joined to its court
+ * and the law it applies. One is picked out with its closest matches.
+ */
+import graph from '@/data/judgments.json';
+
+type Dot = {
+  x: number;
+  y: number;
+  kind: string;
+  size: number;
+  name?: string;
+  hot?: boolean;
+  start?: boolean;
+};
+const dots = graph.nodes as Dot[];
+const lines = [...graph.edges].sort((a, b) => a[2]! - b[2]!);
+const radius = (d: Dot) =>
+  d.kind === 'judgment' ? (d.hot ? 8 : 5) : 6 + Math.sqrt(d.size) * 2.6;
+---
+
+<svg
+  viewBox={`0 0 ${graph.width} ${graph.height}`}
+  role="img"
+  aria-label="A network of 60 judgments joined to the courts that decided them and the laws they apply. One judgment and its three closest matches are highlighted: all four apply Article 14 and come from the Mumbai High Court."
+>
+  {lines.map(([a, b, hot]) => (
+    <line
+      class={hot ? 'hot' : undefined}
+      x1={dots[a!]!.x}
+      y1={dots[a!]!.y}
+      x2={dots[b!]!.x}
+      y2={dots[b!]!.y}
+    />
+  ))}
+  {dots.map((d) => (
+    <circle class:list={[d.kind, { hot: d.hot }]} cx={d.x} cy={d.y} r={radius(d)} />
+  ))}
+  {dots
+    .filter((d) => d.name)
+    .map((d) => {
+      const left = d.x > graph.width / 2;
+      return (
+        <text
+          x={d.x + (left ? 1 : -1) * (radius(d) + 8)}
+          y={d.y + 6}
+          text-anchor={left ? 'start' : 'end'}
+        >
+          {d.name}
+        </text>
+      );
+    })}
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+    overflow: visible;
+  }
+  line {
+    stroke: #b9c7f3;
+    stroke-width: 1.2;
+  }
+  line.hot {
+    stroke: var(--ink);
+    stroke-width: 2.2;
+  }
+  circle {
+    fill: var(--mid);
+  }
+  .law,
+  .court {
+    fill: var(--lift);
+  }
+  .court {
+    fill: var(--ink);
+  }
+  .judgment.hot {
+    fill: var(--amber);
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  text {
+    fill: var(--ink);
+    font-size: 18px;
+    font-weight: 700;
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 6px;
+    stroke-linejoin: round;
+  }
+  /* Too small to read on a phone; the words beside it say the same. */
+  @media (max-width: 820px) {
+    text {
+      display: none;
+    }
+  }
+</style>

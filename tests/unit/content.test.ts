@@ -1,93 +1,73 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import { SITE } from '@/lib/site';
+import { FEN, MOVES, at, layout } from '@/lib/chess';
+import { REPLIES } from '@/lib/chessData';
+import { PROJECTS } from '@/data/projects';
 
-const ROOT = path.resolve(import.meta.dirname, '../..');
-
-/** Every source file under a directory, by extension, read as UTF-8. */
-async function readSourceFiles(dir: string, extensions: string[]) {
-  const entries = await fs.readdir(dir, { recursive: true, withFileTypes: true });
-  const files: { path: string; content: string }[] = [];
-  for (const entry of entries) {
-    if (!entry.isFile()) continue;
-    if (!extensions.some((ext) => entry.name.endsWith(ext))) continue;
-    const filePath = path.join(entry.parentPath, entry.name);
-    files.push({ path: filePath, content: await fs.readFile(filePath, 'utf-8') });
-  }
-  return files;
+/** Everything a visitor can read, without comments and code. */
+function words(dir: string): string {
+  return readdirSync(dir, { withFileTypes: true })
+    .map((entry) => {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) return words(path);
+      if (!/\.(astro|ts|tsx)$/.test(entry.name)) return '';
+      return readFileSync(path, 'utf8')
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/^\s*\/\/.*$/gm, '')
+        .replace(/<style[\s\S]*?<\/style>/g, '');
+    })
+    .join('\n');
 }
+const site = words('src');
 
-describe('education content (Phase 5: CGPA removed from the public site)', () => {
-  it('does not declare a CGPA in the education content source', async () => {
-    const content = await fs.readFile(
-      path.join(ROOT, 'src/content/education/vit-chennai.md'),
-      'utf-8',
-    );
-    expect(content).not.toMatch(/^cgpa:/m);
+describe('what the site claims', () => {
+  it('does not bring back figures that turned out to be wrong', () => {
+    for (const wrong of ['0.92', '0.87', '0.78', '62 times', 'real-world banking'])
+      expect(site).not.toContain(wrong);
   });
 
-  it('does not define a cgpa field on the education schema', async () => {
-    const content = await fs.readFile(path.join(ROOT, 'src/content.config.ts'), 'utf-8');
-    expect(content).not.toMatch(/cgpa/);
+  it('shows the withdrawn chess figures only where they are corrected', () => {
+    const page = readFileSync('src/pages/projects/chess-engine.astro', 'utf8');
+    for (const old of ['0.506', '50,000', '6.2 times']) {
+      expect(site.split(old)).toHaveLength(2);
+      expect(page).toContain(old);
+    }
   });
 
-  it('does not render a CGPA value anywhere in the Education component', async () => {
-    const content = await fs.readFile(
-      path.join(ROOT, 'src/components/home/Education.astro'),
-      'utf-8',
-    );
-    expect(content).not.toMatch(/cgpa/i);
-  });
-});
-
-describe('LinkedIn URL (Phase 5: reconciled to the "b" variant everywhere)', () => {
-  it('uses the intended URL, with the trailing "b", as the site constant', () => {
-    expect(SITE.linkedin).toBe('https://www.linkedin.com/in/gautham-balaji-18722228b');
+  it('leaves VERA out for now', () => {
+    expect(site).not.toMatch(/\bVERA\b/);
+    expect(PROJECTS.map((p) => p.slug)).not.toContain('vera');
   });
 
-  it('MASTER_CONTENT.md states the same URL', async () => {
-    const content = await fs.readFile(path.join(ROOT, 'MASTER_CONTENT.md'), 'utf-8');
-    expect(content).toContain('https://www.linkedin.com/in/gautham-balaji-18722228b');
-  });
-
-  it('the obsolete URL (missing the trailing "b") is absent from active site code', async () => {
-    // A naive substring check for the obsolete URL would also match the
-    // correct one, since it is a prefix of it. The negative lookahead
-    // excludes any occurrence that is actually the correct, longer URL.
-    const obsolete = /gautham-balaji-18722228(?!b)/;
-    const files = await readSourceFiles(path.join(ROOT, 'src'), [
-      '.ts',
-      '.tsx',
-      '.astro',
-      '.md',
-      '.json',
-    ]);
-    const offenders = files.filter((file) => obsolete.test(file.content));
-    expect(offenders.map((f) => f.path)).toEqual([]);
+  it('uses no em dashes in visible copy', () => {
+    expect(site).not.toContain('—');
   });
 });
 
-describe('visible copy avoids em dashes (MASTER_CONTENT.md §03)', () => {
-  // The rule already had one guard, on the contact form's error strings.
-  // These two modules hold the rest of the copy that reaches a reader: the
-  // page titles and social previews in site.ts/seo.ts, and every heading,
-  // paragraph and label in copy.ts.
-  it.each(['src/lib/copy.ts', 'src/lib/site.ts', 'src/lib/seo.ts'])(
-    '%s contains no em dash',
-    async (file) => {
-      const source = await fs.readFile(path.join(ROOT, file), 'utf-8');
-      expect(source).not.toContain('\u2014');
-    },
-  );
+describe('the board on the homepage', () => {
+  it('is a full position with one white and one black pawn moved', () => {
+    const pieces = layout();
+    expect(Object.keys(pieces)).toHaveLength(32);
+    expect(pieces.c4).toBe('P');
+    expect(pieces.e5).toBe('p');
+    expect(FEN.split('/')).toHaveLength(8);
+  });
 
-  it('formats experience dates without one', async () => {
-    // "Aug 2025 — Present" was the last em dash rendering on the homepage.
-    const source = await fs.readFile(
-      path.join(ROOT, 'src/components/home/Experience.astro'),
-      'utf-8',
-    );
-    expect(source).not.toContain('\u2014');
-    expect(source).toContain("${start} to ${end ?? 'Present'}");
+  it('offers three moves that start on the right piece and land on an empty square', () => {
+    const pieces = layout();
+    expect(MOVES).toHaveLength(3);
+    for (const move of MOVES) {
+      expect(pieces[move.from]).toBe(move.piece);
+      expect(pieces[move.to]).toBeUndefined();
+      expect(layout(move)[move.to]).toBe(move.piece);
+      expect(REPLIES[move.san]!.length).toBeGreaterThan(20);
+      expect(move.why.at(-1)).toContain(`${move.gains.length} square`);
+    }
+  });
+
+  it('counts squares from the top left', () => {
+    expect(at('a8')).toEqual({ x: 0, y: 0 });
+    expect(at('h1')).toEqual({ x: 7, y: 7 });
   });
 });

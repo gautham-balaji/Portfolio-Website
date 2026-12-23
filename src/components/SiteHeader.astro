@@ -1,0 +1,97 @@
+---
+import { RESUME_PATH, SITE } from '@/lib/site';
+
+interface Props {
+  /** On the homepage the header stays put and takes the colour of what is under it. */
+  follow?: boolean;
+}
+const { follow = false } = Astro.props;
+const home = follow ? '' : '/';
+---
+
+<header class:list={['site-head', { follow }]}>
+  <div class="wrap">
+    <a class="name" href={follow ? '#main' : '/'}>
+      {SITE.name}
+    </a>
+    <nav aria-label="Main">
+      <a href={`${home}#work`}>Work</a>
+      <a class="wide" href={`${home}#experience`}>
+        Experience
+      </a>
+      <a class="wide" href={`${home}#about`}>
+        About
+      </a>
+      <a href={`${home}#contact`}>Contact</a>
+      <a href={RESUME_PATH} download>
+        Résumé
+      </a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-head {
+    position: absolute;
+    z-index: 20;
+    inset: 0 0 auto;
+    color: #fff;
+  }
+  .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    height: 72px;
+  }
+  a {
+    padding: 10px 0;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  .name {
+    font-weight: 700;
+  }
+  nav {
+    display: flex;
+    gap: clamp(16px, 2.2vw, 30px);
+  }
+  :global(.js) .follow {
+    position: fixed;
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+  :global(.js[data-under='amber']) .follow {
+    color: var(--ink);
+    background: rgb(255 194 71 / 0.995);
+  }
+  :global(.js[data-under='paper']) .follow {
+    color: var(--ink);
+    background: var(--paper);
+  }
+  :global(.js[data-under='deep']) .follow {
+    background: var(--deep);
+  }
+  :global(.js[data-under='lift']) .follow {
+    background: var(--lift);
+  }
+  :global(.js[data-under='ink']) .follow {
+    background: var(--ink);
+  }
+  @media (max-width: 820px) {
+    .wrap {
+      height: 60px;
+    }
+    .wide {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import '@/scripts/under';
+</script>

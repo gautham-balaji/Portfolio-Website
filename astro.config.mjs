@@ -3,7 +3,6 @@ import { defineConfig, envField } from 'astro/config';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
-import tailwindcss from '@tailwindcss/vite';
 
 // Locked deployment target (REBUILD_PLAN / Phase 1 product decisions).
 // Custom domain work is explicitly out of scope for this phase.
@@ -33,8 +32,9 @@ export default defineConfig({
     }),
   ],
 
-  vite: {
-    plugins: [tailwindcss()],
+  // VERA is off the site for now. Old links land on the work section.
+  redirects: {
+    '/projects/vera': { status: 302, destination: '/#work' },
   },
 
   // Type-safe environment variables. Secrets are server-only and never

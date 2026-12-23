@@ -1,0 +1,769 @@
+/* The homepage stage. Written first as four plain screens, one after another.
+   `.live` (set before paint when motion and WebGL2 are fine) pins each screen
+   and hands the pictures over to the particles. */
+
+.stage {
+  position: relative;
+  color: #fff;
+}
+.backdrop {
+  display: none;
+}
+.scene {
+  position: relative;
+  scroll-margin-top: -72px;
+}
+.hero {
+  background: var(--deep);
+}
+.chess {
+  background: var(--lift);
+}
+.valley {
+  background: var(--ink);
+}
+.voice {
+  background: var(--amber);
+  color: var(--ink);
+}
+.pin {
+  position: relative;
+  min-height: 100svh;
+  overflow: clip;
+}
+.frame {
+  position: relative;
+  max-width: 1440px;
+  min-height: 100svh;
+  margin: auto;
+  padding: 72px var(--side) clamp(20px, 4vh, 44px);
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 38fr) minmax(0, 62fr);
+  column-gap: clamp(24px, 4vw, 64px);
+}
+.words {
+  grid-area: 1/1;
+  align-self: center;
+  display: grid;
+  gap: 22px;
+  max-width: 452px;
+}
+.words > p {
+  color: var(--soft);
+}
+.slot {
+  grid-area: 1/2;
+  position: relative;
+}
+
+/* Knight */
+.hero .words {
+  grid-column: 1/3;
+  gap: 28px;
+  max-width: 640px;
+}
+.hero .words p {
+  max-width: 27em;
+  font-size: clamp(18px, 1.45vw, 21px);
+}
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.cue {
+  display: none;
+}
+
+.moving {
+  display: none;
+}
+.live .moving {
+  display: inline;
+}
+
+/* Things to try */
+.picks {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 8px;
+}
+.picks button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 18px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 19px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.18s;
+}
+.picks button:hover {
+  background: var(--soft);
+}
+.picks button img {
+  margin: -2px 0 -2px -6px;
+}
+.picks button > * {
+  position: relative;
+  z-index: 2;
+}
+.picks .short {
+  display: none;
+}
+.picks button[aria-pressed='true'] {
+  background: var(--amber);
+}
+.picks .mark {
+  position: absolute;
+  z-index: 1;
+  border-radius: 6px;
+  background: var(--amber);
+  pointer-events: none;
+  visibility: hidden;
+}
+.js .picks button[aria-pressed='true'] {
+  background: #fff;
+}
+.js .picks .mark {
+  visibility: visible;
+  opacity: 0;
+}
+.picks.chosen .mark {
+  opacity: 1;
+}
+.voice .picks button {
+  background: var(--ink);
+  color: #fff;
+}
+.voice .picks button:hover {
+  background: var(--deep);
+}
+.voice .picks .mark {
+  background: #fff;
+}
+.voice .picks button[aria-pressed='true'] {
+  color: var(--ink);
+}
+.js .voice .picks button[aria-pressed='true'] {
+  background: var(--ink);
+}
+/* Points at the choices: a ring that runs down them once. */
+.picks.look button {
+  animation: look 0.9s var(--out) both;
+}
+.picks.look button:nth-of-type(2) {
+  animation-delay: 0.14s;
+}
+.picks.look button:nth-of-type(3) {
+  animation-delay: 0.28s;
+}
+@keyframes look {
+  0% {
+    box-shadow: 0 0 0 0 var(--ring, var(--amber));
+  }
+  35% {
+    box-shadow: 0 0 0 9px var(--ring, var(--amber));
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+.voice .picks {
+  --ring: #fff;
+}
+.answer {
+  min-height: 84px;
+}
+.answer ul {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.answer strong {
+  color: var(--amber);
+}
+.voice .answer strong {
+  color: inherit;
+}
+.words > .more {
+  color: var(--soft);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.more a {
+  color: #fff;
+  font-weight: 700;
+}
+.voice .words > p,
+.voice .words > .more,
+.voice .more a {
+  color: var(--ink);
+}
+.voice .words > p a {
+  font-weight: 700;
+}
+
+/* Board */
+.chess .slot {
+  display: flex;
+  align-items: center;
+}
+.board {
+  position: relative;
+  width: min(100%, 560px, calc(100svh - 190px));
+  aspect-ratio: 1;
+  border-radius: 4px;
+  overflow: hidden;
+  background: conic-gradient(
+      var(--mid) 25%,
+      var(--pale) 0 50%,
+      var(--mid) 0 75%,
+      var(--pale) 0
+    )
+    0 0/25% 25%;
+}
+.board > * {
+  position: absolute;
+  width: 12.5%;
+  height: 12.5%;
+}
+.board .all {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.board i {
+  background: var(--amber);
+}
+.board i.from {
+  background: #f7dc9d;
+}
+.board i.can {
+  opacity: 0;
+}
+.board s {
+  width: 3.8%;
+  height: 3.8%;
+  margin: 0.9% 0 0 7.6%;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 0 3px var(--ink);
+}
+.board s:not([style*='left']) {
+  display: none;
+}
+.board.open :is(.from, .to, s) {
+  opacity: 0;
+}
+.board.open .can {
+  opacity: 1;
+}
+.board .slide {
+  transition:
+    left 0.3s var(--out),
+    top 0.3s var(--out);
+}
+.board :is(.can, .mv) {
+  cursor: pointer;
+}
+.fan {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+}
+.fan path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.2;
+  opacity: 0.2;
+}
+.fan path.top {
+  stroke: var(--amber);
+  stroke-width: 2.4;
+  opacity: 1;
+}
+.fan text {
+  fill: var(--soft);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.fan text.top {
+  fill: var(--amber);
+  font-size: 19px;
+  font-weight: 800;
+}
+
+/* Valley */
+.valley .answer strong {
+  font-size: 23px;
+  letter-spacing: -0.01em;
+}
+.valley .answer .no strong {
+  color: #ff8a6b;
+}
+.valley .answer .yes strong {
+  color: #8ccbff;
+}
+.poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.tag {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  margin: 0;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Voice */
+.voice .frame {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.voice .words {
+  max-width: 580px;
+}
+.voice .words > :not(h2) {
+  max-width: 480px;
+}
+.talk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.window {
+  width: min(100%, 520px);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--ink);
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 8px 0;
+  background: var(--ink);
+}
+.tabs b {
+  padding: 8px 18px;
+  border-radius: 6px 6px 0 0;
+  background: #fff;
+  font-size: 16px;
+}
+.tabs .new {
+  opacity: 0;
+  transform: translateX(-14px);
+  transition:
+    opacity 0.2s,
+    transform 0.25s var(--out);
+}
+.window.tabbed .tabs .new {
+  opacity: 1;
+  transform: none;
+}
+.window.tabbed .tabs b:first-child {
+  background: var(--quiet);
+  color: #fff;
+}
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 172px;
+  padding: 22px;
+  transition: opacity 0.2s;
+}
+.window.tabbed :is(.chat, .typing) {
+  opacity: 0;
+}
+.chat p {
+  max-width: 85%;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--pale);
+}
+.chat .me {
+  align-self: flex-end;
+  background: var(--lift);
+  color: #fff;
+}
+.typing {
+  display: flex;
+  align-items: center;
+  min-height: 58px;
+  padding: 0 22px;
+  box-shadow: inset 0 2px 0 var(--hair);
+}
+.typing u {
+  width: 2px;
+  height: 24px;
+  margin-left: 2px;
+  background: var(--ink);
+}
+.wave {
+  display: none;
+}
+
+/* Short laptop screens */
+@media (min-width: 821px) and (max-height: 790px) {
+  h1 {
+    font-size: clamp(46px, 11svh, 88px);
+  }
+  .scene h2 {
+    font-size: clamp(34px, 5.6svh, 46px);
+  }
+  .words {
+    gap: 15px;
+  }
+  .hero .words {
+    gap: 20px;
+  }
+  .words > p,
+  .answer {
+    font-size: 17px;
+    line-height: 1.42;
+  }
+  .answer {
+    min-height: 74px;
+  }
+  .picks button {
+    min-height: 48px;
+    font-size: 18px;
+  }
+}
+@media (min-width: 1000px) and (max-height: 700px) {
+  .voice .words > :not(h2) {
+    max-width: none;
+  }
+  .voice .picks {
+    display: flex;
+  }
+  .voice .picks button {
+    padding-inline: 13px;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .voice .answer {
+    min-height: 50px;
+  }
+  .window .chat {
+    height: 140px;
+  }
+}
+
+@media (max-width: 820px) {
+  .voice .frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .frame {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    padding-top: 64px;
+    padding-bottom: 28px;
+    row-gap: 16px;
+  }
+  .words {
+    grid-area: 1/1;
+    align-self: start;
+    gap: 14px;
+    max-width: 600px;
+  }
+  .words > p {
+    font-size: 17px;
+    line-height: 1.45;
+  }
+  .slot {
+    grid-area: 2/1;
+    min-height: 60vw;
+  }
+  h1 {
+    font-size: clamp(42px, 12.6vw, 76px);
+  }
+  .scene h2 {
+    font-size: clamp(30px, 8.2vw, 46px);
+  }
+  .hero .words {
+    grid-column: 1;
+    gap: 18px;
+    padding-top: 4px;
+  }
+  .go .btn {
+    padding: 13px 18px;
+  }
+  :is(.chess, .valley) .picks {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  :is(.chess, .valley) .picks button {
+    justify-content: center;
+    gap: 6px;
+    padding: 4px 8px;
+  }
+  :is(.chess, .valley) .picks .long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+  .picks .short {
+    display: block;
+  }
+  .answer {
+    min-height: 76px;
+    font-size: 17px;
+    line-height: 1.45;
+  }
+  .words > .more {
+    font-size: 16px;
+  }
+  /* The board goes straight under what changes it. */
+  .chess .frame {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .chess .words {
+    display: contents;
+  }
+  .chess .slot {
+    min-height: 0;
+    justify-content: center;
+  }
+  .chess .answer {
+    min-height: 100px;
+  }
+  .chess .answer ul {
+    gap: 0;
+  }
+  .chess .more {
+    order: 3;
+  }
+  .talk {
+    align-items: stretch;
+  }
+  .window {
+    display: flex;
+    flex-direction: column;
+    max-height: 300px;
+  }
+  .voice .picks {
+    gap: 6px;
+  }
+  .voice .picks button {
+    min-height: 46px;
+  }
+  .window .chat {
+    flex: 1;
+    justify-content: flex-end;
+    height: auto;
+    min-height: 0;
+    padding: 12px 14px;
+    overflow: hidden;
+  }
+  .chat p {
+    padding: 7px 14px;
+  }
+  .tabs b {
+    padding-block: 5px;
+  }
+  .typing {
+    min-height: 46px;
+    padding-inline: 14px;
+  }
+  .voice .slot {
+    min-height: 0;
+  }
+  .voice .answer {
+    min-height: 50px;
+  }
+}
+
+/* ---------- Live ---------- */
+.live .backdrop {
+  position: sticky;
+  z-index: 0;
+  top: 0;
+  display: block;
+  height: 100lvh;
+  margin-bottom: -100lvh;
+  overflow: clip;
+  background: var(--deep);
+}
+.live .backdrop canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.live .tide {
+  position: absolute;
+  inset: 0;
+  background: var(--amber);
+  transform: translateY(100%);
+}
+.live .stage {
+  background: var(--deep);
+}
+.live .scene {
+  z-index: 1;
+  height: calc((100 + var(--stay) + var(--go)) * 1svh);
+  background: none;
+  pointer-events: none;
+}
+.live .scene:not(.voice) {
+  margin-bottom: -100svh;
+}
+.live .pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 0;
+}
+.live .frame {
+  height: 100%;
+  min-height: 0;
+}
+.live .here :is(.words, .cue, .board, .land, .window) {
+  pointer-events: auto;
+}
+.live .poster {
+  display: none;
+}
+.live .board {
+  opacity: 0;
+}
+.live .settled .board {
+  opacity: 1;
+}
+.live .settled .fan.drawn {
+  opacity: 1;
+  transition: opacity 0.35s;
+}
+.live .settled .fan.drawn path {
+  animation: draw 0.7s cubic-bezier(0.3, 0.6, 0.2, 1) both;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.live .land {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.live .wave {
+  position: absolute;
+  display: block;
+  inset: auto 0 0;
+  height: 25svh;
+}
+.live .voice .frame {
+  padding-bottom: 25svh;
+}
+
+.live .hero .frame {
+  padding-bottom: 124px;
+}
+
+/* The cue: amber words that keep shedding grains towards the fold. */
+.live .cue {
+  position: absolute;
+  z-index: 2;
+  left: calc(50% + min(50vw, 720px) * 0.38);
+  bottom: 0;
+  display: block;
+  padding: 8px 32px 74px;
+  color: var(--amber);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.cue span {
+  position: relative;
+  z-index: 1;
+}
+.live .cue canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+@media (max-width: 820px) {
+  .live .voice .frame {
+    padding-bottom: 14svh;
+  }
+  .live .wave {
+    height: 13svh;
+  }
+  .live .slot {
+    min-height: 0;
+  }
+  .live .hero .frame {
+    padding-bottom: 88px;
+  }
+  .live .cue {
+    left: 50%;
+    padding-bottom: 50px;
+    font-size: 21px;
+  }
+  .live .board {
+    width: min(100%, 680px, calc(100svh - 424px));
+  }
+}
+@media (max-width: 820px) and (max-height: 720px) {
+  .live .roomy {
+    display: none;
+  }
+  .live .words {
+    gap: 11px;
+  }
+  .live .tabs {
+    padding-top: 5px;
+  }
+  .live .tabs b {
+    padding-block: 2px;
+  }
+  .live .typing {
+    min-height: 36px;
+  }
+  .live .window .chat {
+    padding: 4px 8px;
+  }
+  .live .chat p {
+    padding-block: 3px;
+  }
+  .live .chat .them {
+    display: none;
+  }
+}

@@ -1,0 +1,106 @@
+---
+/** Two pictures of the same place with a slider between them. */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  before: ImageMetadata;
+  after: ImageMetadata;
+  beforeLabel: string;
+  afterLabel: string;
+  alt: string;
+}
+const { before, after, beforeLabel, afterLabel, alt } = Astro.props;
+---
+
+<div class="compare" style="--at:50%">
+  <Image src={before} alt={alt} widths={[640, 1000]} sizes="(max-width: 820px) 92vw, 760px" />
+  <Image
+    class="over"
+    src={after}
+    alt=""
+    widths={[640, 1000]}
+    sizes="(max-width: 820px) 92vw, 760px"
+  />
+  <span class="line"></span>
+  <span class="tag left">{beforeLabel}</span>
+  <span class="tag right">{afterLabel}</span>
+  <input
+    type="range"
+    min="0"
+    max="100"
+    value="50"
+    aria-label={`Slide between ${beforeLabel.toLowerCase()} and ${afterLabel.toLowerCase()}`}
+  />
+</div>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('.compare')) {
+    const range = box.querySelector('input')!;
+    range.addEventListener('input', () => box.style.setProperty('--at', `${range.value}%`));
+  }
+</script>
+
+<style>
+  .compare {
+    position: relative;
+    max-width: 760px;
+    overflow: hidden;
+    border-radius: 6px;
+  }
+  .compare img {
+    width: 100%;
+  }
+  .over {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 0 0 var(--at));
+  }
+  .line {
+    position: absolute;
+    inset: 0 auto 0 var(--at);
+    width: 4px;
+    margin-left: -2px;
+    background: #fff;
+  }
+  .line::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 3px var(--ink);
+    transform: translate(-50%, -50%);
+  }
+  .tag {
+    position: absolute;
+    bottom: 14px;
+    padding: 4px 12px;
+    border-radius: 4px;
+    background: #fff;
+    font-weight: 700;
+  }
+  .left {
+    left: 14px;
+  }
+  .right {
+    right: 14px;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .compare:has(input:focus-visible) {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+</style>

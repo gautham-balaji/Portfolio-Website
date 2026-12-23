@@ -1,0 +1,144 @@
+---
+import { Image } from 'astro:assets';
+import CaseLayout from '@/layouts/CaseLayout.astro';
+import LossCharts from '@/components/case/LossCharts.astro';
+import screen from '@/assets/projects/chess/interface.png';
+import saliency from '@/assets/projects/chess/saliency-board.png';
+---
+
+<CaseLayout slug="chess-engine">
+  <figure>
+    <Image
+      src={screen}
+      alt="ExplainMate in a game. The board shows a suggested pawn capture, with the model’s score, its three best moves and the reasons for the first one beside it."
+      widths={[800, 1400, 2048]}
+      sizes="(max-width: 1440px) 90vw, 1280px"
+      loading="eager"
+    />
+    <figcaption>
+      Every suggested move comes with reasons you can check on the board yourself.
+    </figcaption>
+  </figure>
+
+  <section aria-labelledby="how">
+    <h2 id="how">How it picks a move</h2>
+    <ol class="steps">
+      <li>
+        <strong>Score every legal move</strong>A small network reads the board after each move
+        and predicts the score Stockfish would give it.
+      </li>
+      <li>
+        <strong>Add what a player would count</strong>
+        Material, space, the centre and mobility, weighted by a linear model so I can read the
+        weights.
+      </li>
+      <li>
+        <strong>Look at the reply</strong>
+        It checks the opponent’s best answer, one move deep, and adjusts.
+      </li>
+      <li>
+        <strong>Say why</strong>
+        Plain checks on the board decide which reasons are true. The network doesn’t write
+        them.
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="audit">
+    <h2 id="audit">Then I audited my own numbers</h2>
+    <div>
+      <p>
+        In September I went back and checked every figure we had published. Four didn’t
+        survive. The old charts are still in the repo, with a note saying why they’re wrong.
+      </p>
+      <table class="stack">
+        <thead>
+          <tr>
+            <th>What I checked</th>
+            <th>What we had said</th>
+            <th>What was true</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Speed against Stockfish</th>
+            <td data-is="Said:">6.2 times faster</td>
+            <td data-is="True:">
+              <b>121 times slower</b>, over 52 positions, both at depth 8
+            </td>
+          </tr>
+          <tr>
+            <th>Training positions</th>
+            <td data-is="Said:">About 50,000</td>
+            <td data-is="True:">
+              <b>10,000</b>, all taken after move ten
+            </td>
+          </tr>
+          <tr>
+            <th>Match with Stockfish’s scores</th>
+            <td data-is="Said:">A correlation of 0.506, from 50 positions</td>
+            <td data-is="True:">
+              <b>0.708</b>, on about 2,000 positions it hadn’t seen
+            </td>
+          </tr>
+          <tr>
+            <th>Training curve</th>
+            <td data-is="Said:">Smooth, with no overfitting</td>
+            <td data-is="True:">
+              <b>Drawn from a formula.</b> The real run does overfit
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="curve">
+    <h2 id="curve">The curve that was too good</h2>
+    <div>
+      <LossCharts />
+      <p>
+        Both charts show how much of the starting error is left. In the real run the network
+        keeps getting better on positions it has studied and stalls on ones it hasn’t. That gap
+        is overfitting, and the published chart hid it.
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="bugs">
+    <h2 id="bugs">Two sign errors, and what fixing them did</h2>
+    <div>
+      <p>
+        Bonuses for good moves counted against Black, which is the side the engine plays. The
+        look-ahead also subtracted a value it should have added.
+      </p>
+      <p>
+        I fixed both and re-ran 212 positions. Not one chosen move changed. The network’s score
+        outweighs everything else, which is worth knowing before you tune the small stuff.
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="limits">
+    <h2 id="limits">What it still can’t do</h2>
+    <div>
+      <p>
+        It sees one move ahead, so it walks into tactics. It picks Stockfish’s top move in 10
+        of 52 test positions, where random moves would find about 3.
+      </p>
+      <p>
+        The reasons describe the board. They tell you why a move makes sense, not how the
+        network got there. For that there’s a second view after the game: a map of the squares
+        that moved the network’s score most.
+      </p>
+      <figure>
+        <Image
+          src={saliency}
+          alt="A chessboard coloured by how much each square influenced the network’s score. The strongest squares are f3, d3 and h8."
+          widths={[600, 1000]}
+          sizes="(max-width: 820px) 90vw, 620px"
+        />
+      </figure>
+    </div>
+  </section>
+</CaseLayout>

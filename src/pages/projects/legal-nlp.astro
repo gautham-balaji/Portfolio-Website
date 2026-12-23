@@ -1,0 +1,58 @@
+---
+import CaseLayout from '@/layouts/CaseLayout.astro';
+import CaseGraph from '@/components/CaseGraph.astro';
+---
+
+<CaseLayout slug="legal-nlp">
+  <section aria-labelledby="graph">
+    <div>
+      <h2 id="graph">Sixty judgments, joined up</h2>
+      <p>
+        Small dots are judgments. Dark dots are courts and blue ones are laws. The yellow
+        judgment and its three closest matches all come from the Mumbai High Court and apply
+        Article 14.
+      </p>
+      <p>
+        You can’t see that by searching for words. It’s in the links between the documents.
+      </p>
+    </div>
+    <CaseGraph />
+  </section>
+
+  <section aria-labelledby="how">
+    <h2 id="how">How it finds a match</h2>
+    <ol class="steps">
+      <li>
+        <strong>Pick out the facts</strong>
+        spaCy and a set of patterns find the court, the judge, the parties and the laws in each
+        judgment.
+      </li>
+      <li>
+        <strong>Join them up</strong>
+        Every judgment is linked to what it mentions in one NetworkX graph.
+      </li>
+      <li>
+        <strong>Search two ways</strong>
+        One score is for similar meaning, from sentence embeddings. The other is for shared
+        courts, judges and laws, where the laws that matter most in the graph count for more.
+      </li>
+      <li>
+        <strong>Combine the two</strong>
+        Meaning counts for 60% and connection for 40%, and each result shows both scores.
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="limits">
+    <h2 id="limits">What works and what doesn’t</h2>
+    <div>
+      <p>The search works end to end in a small Streamlit app.</p>
+      <p>
+        It has only been tested on 60 judgments we generated ourselves. It sorts them into
+        criminal, civil and constitutional without a mistake, but generated text is easy to
+        sort, so that says very little about real ones.
+      </p>
+      <p>The code isn’t published yet.</p>
+    </div>
+  </section>
+</CaseLayout>
