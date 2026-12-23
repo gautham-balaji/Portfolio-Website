@@ -1,3 +1,19 @@
+# READ FIRST: CORRECTIONS, DECEMBER 2026
+
+These were checked against the project code. Where the older text below disagrees, this section is right.
+
+- **ExplainMate (chess)**: trained on 10,000 positions, not about 50,000. Correlation with Stockfish is 0.708 on about 2,000 held-out positions; the 0.506 came from a sample of 50. It is about 121 times slower than Stockfish at depth 8, not faster. The old training-loss chart was drawn from a formula. The Random Forest and MLP are not used when it plays.
+- **Legal NLP**: there is no SHAP, LIME or BERT in the code, and nothing supports 0.92 accuracy, 0.87 F1 or 0.78 MAP@10. It has only been tested on 60 generated judgments. Built with Naren Kumar and Jane Bernice.
+- **Sundaram Finance**: the churn model used a public bank dataset of 10,000 customers. Do not call it "real-world banking data".
+- **GeoCounterfactual**: the generator is fine-tuned now. With the critic on, pictures that break a rule fell from 13% to 3% over 30 runs a side.
+- **handy-voice** is new and has a case study.
+- **VERA** is off the site for now.
+- Visible copy uses sentence case and no em dashes.
+
+The site's own copy lives in `src/components`, `src/pages/projects` and `src/data`.
+
+---
+
 # Gautham Balaji Portfolio
 ## Master Content Specification
 
