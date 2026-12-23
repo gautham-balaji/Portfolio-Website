@@ -14,7 +14,7 @@ export const SITE = {
   locationShort: 'Chennai, India',
   headline: 'I build AI that has to explain itself',
   description:
-    'Gautham Balaji is a full stack developer at Admrls and a final-year computer science student at VIT Chennai. Play his chess engine, flood a valley and see what he has built.',
+    'Gautham Balaji is a full stack developer at Admrls and a final-year computer science student at VIT Chennai. See his chess engine give its reasons, try to flood a real valley, and read what he has built.',
   email: 'gautham.balajis@gmail.com',
   github: 'https://github.com/gautham-balaji',
   linkedin: 'https://www.linkedin.com/in/gautham-balaji-18722228b',

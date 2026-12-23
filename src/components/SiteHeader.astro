@@ -7,6 +7,12 @@ interface Props {
 }
 const { follow = false } = Astro.props;
 const home = follow ? '' : '/';
+const LINKS = [
+  ['work', 'Work'],
+  ['experience', 'Experience'],
+  ['about', 'About'],
+  ['contact', 'Contact'],
+];
 ---
 
 <header class:list={['site-head', { follow }]}>
@@ -15,17 +21,22 @@ const home = follow ? '' : '/';
       {SITE.name}
     </a>
     <nav aria-label="Main">
-      <a href={`${home}#work`}>Work</a>
-      <a class="wide" href={`${home}#experience`}>
-        Experience
-      </a>
-      <a class="wide" href={`${home}#about`}>
-        About
-      </a>
-      <a href={`${home}#contact`}>Contact</a>
+      {LINKS.map(([id, label]) => (
+        <a class="wide" href={`${home}#${id}`}>
+          {label}
+        </a>
+      ))}
       <a href={RESUME_PATH} download>
         Résumé
       </a>
+      <details class="menu">
+        <summary>Menu</summary>
+        <div>
+          {LINKS.map(([id, label]) => (
+            <a href={`${home}#${id}`}>{label}</a>
+          ))}
+        </div>
+      </details>
     </nav>
   </div>
 </header>
@@ -59,6 +70,36 @@ const home = follow ? '' : '/';
     display: flex;
     gap: clamp(16px, 2.2vw, 30px);
   }
+  .menu {
+    display: none;
+  }
+  summary {
+    padding: 10px 0;
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu div {
+    position: absolute;
+    inset: 100% 0 auto;
+    display: grid;
+    padding: 6px var(--side) 14px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 18px 30px rgb(11 20 55 / 0.22);
+  }
+  .menu div a {
+    padding: 13px 0;
+    border-bottom: 1px solid var(--hair);
+    font-size: 21px;
+    font-weight: 700;
+  }
+  .menu div a:last-child {
+    border: 0;
+  }
   :global(.js) .follow {
     position: fixed;
     transition:
@@ -88,9 +129,27 @@ const home = follow ? '' : '/';
     .wide {
       display: none;
     }
+    .menu {
+      display: block;
+    }
   }
 </style>
 
 <script>
   import '@/scripts/under';
+
+  // The phone menu closes once it has done its job.
+  const menu = document.querySelector<HTMLDetailsElement>('.site-head .menu');
+  const summary = menu?.querySelector('summary');
+  menu?.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a')) menu.open = false;
+  });
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !menu?.open) return;
+    menu.open = false;
+    summary?.focus();
+  });
+  addEventListener('pointerdown', (e) => {
+    if (menu?.open && !menu.contains(e.target as Node)) menu.open = false;
+  });
 </script>

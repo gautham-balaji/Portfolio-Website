@@ -12,7 +12,7 @@ import {
 import { picks } from './picks';
 
 /** Shown until someone chooses; the particles arrive in this order. */
-const FIRST: StopId = 'cent';
+const FIRST: StopId = 'dollar';
 
 export interface RouteView {
   setRoute(seats: Float32Array, dot: number, move: boolean): void;
@@ -105,7 +105,7 @@ export function routeScene(data: Promise<Dot[][]>) {
     },
     fit,
     arrive() {
-      choices.demo('dollar', 1600);
+      choices.demo('ten', 1600);
     },
     leave: choices.rest,
   };

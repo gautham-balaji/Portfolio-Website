@@ -61,9 +61,9 @@ test.describe('contact form: structure and accessibility', () => {
 
   test('the honeypot is present but excluded from the tab order', async ({ page }) => {
     await page.goto('/#contact');
-    const honeypot = page.locator('#contact-company');
+    const honeypot = page.locator('#contact-website');
     await expect(honeypot).toHaveAttribute('tabindex', '-1');
-    await expect(honeypot).toHaveAttribute('name', 'company');
+    await expect(honeypot).toHaveAttribute('name', 'website');
     // Visually hidden, not display:none -- a naive bot filling "every input"
     // by DOM query still finds it, which is the point of a honeypot.
     await expect(page.locator('.honeypot')).toHaveCSS('clip-path', /inset/);
@@ -120,7 +120,7 @@ test.describe('contact form: client-side wiring', () => {
     expect(body.email).toBe('ada@example.com');
     expect(typeof body.startedAt).toBe('number');
     expect(body.startedAt as number).toBeGreaterThan(Date.now() - 60_000);
-    expect(body.company).toBe('');
+    expect(body.website).toBe('');
   });
 
   test('shows a submitting state through more than button text alone', async ({ page }) => {
@@ -370,7 +370,7 @@ test.describe('contact form: works without JavaScript', () => {
     // The honeypot exists in the DOM (see the structural test above); a real
     // browser without JS submits whatever value is present, so setting one
     // stands in for "an automated filler completed every input it found".
-    await page.locator('#contact-company').fill('Automated Co');
+    await page.locator('#contact-website').fill('Automated Co');
 
     await page.locator('form.contact-form button[type="submit"]').click();
 
@@ -464,7 +464,7 @@ test.describe('contact form: works without JavaScript', () => {
     await page.locator('#contact-name').fill('Bot');
     await page.locator('#contact-email').fill('bot@example.com');
     await page.locator('#contact-message').fill('This message is long enough to pass checks.');
-    await page.locator('#contact-company').fill('Automated Co');
+    await page.locator('#contact-website').fill('Automated Co');
 
     await page.locator('form.contact-form button[type="submit"]').click();
 

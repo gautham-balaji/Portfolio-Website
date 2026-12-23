@@ -253,10 +253,10 @@ export default function ContactForm() {
           tab order, so only an automated filler will complete it. Left
           uncontrolled: no legitimate visitor ever sets its value. */}
       <div className="honeypot" aria-hidden="true">
-        <label htmlFor="contact-company">Company</label>
+        <label htmlFor="contact-website">Website</label>
         <input
           type="text"
-          id="contact-company"
+          id="contact-website"
           name={HONEYPOT_FIELD}
           tabIndex={-1}
           autoComplete="off"

@@ -29,15 +29,13 @@
 
 /**
  * Honeypot input name. Rendered visually hidden and off the tab order.
- * Named to look plausible to a naive form filler.
+ * Named to look plausible to a naive form filler, but not after anything a
+ * browser autofills: a filled honeypot throws the message away.
  */
-export const HONEYPOT_FIELD = 'company';
+export const HONEYPOT_FIELD = 'website';
 
 /** Submissions faster than this are treated as automated. */
 export const MIN_FILL_MS = 2_000;
-
-/** Forms older than this are stale (tab left open, clock skew, replay). */
-export const MAX_FORM_AGE_MS = 6 * 60 * 60 * 1_000;
 
 /** Field bounds, exported so the UI can mirror them in `maxlength` etc. */
 export const LIMITS = {
@@ -60,7 +58,7 @@ export type SubmissionMeta = { [K in typeof HONEYPOT_FIELD]?: string } & {
   startedAt?: number;
 };
 
-export type BotReason = 'honeypot' | 'too-fast' | 'stale' | 'invalid-timing';
+export type BotReason = 'honeypot' | 'too-fast' | 'invalid-timing';
 
 export interface BotVerdict {
   isBot: boolean;
@@ -88,7 +86,6 @@ export function detectBot(meta: SubmissionMeta, now: number = Date.now()): BotVe
     const elapsed = now - meta.startedAt;
     // Negative elapsed means a future timestamp: treat as forged.
     if (elapsed < MIN_FILL_MS) return { isBot: true, reason: 'too-fast' };
-    if (elapsed > MAX_FORM_AGE_MS) return { isBot: true, reason: 'stale' };
   }
 
   return { isBot: false };

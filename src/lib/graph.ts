@@ -61,9 +61,10 @@ export function names(i: number) {
   const { shared, near } = lit(i);
   const first = nodes[i]!.why![0]!;
   const named = nodes.map((_, k) => k).filter((k) => nodes[k]!.name);
+  const worth = ({ kind, name }: Node) => kind !== 'case' || / v /.test(name!);
   const picked = [i, ...near];
   const order = named
-    .filter((k) => shared.includes(k) || nodes[k]!.size > 4)
+    .filter((k) => (shared.includes(k) || nodes[k]!.size > 4) && worth(nodes[k]!))
     .sort(
       (a, b) =>
         Number(first.includes(b)) - Number(first.includes(a)) ||
@@ -91,8 +92,12 @@ export function names(i: number) {
       { x: n.x - gap, y: n.y + 6, anchor: 'end', left: n.x - gap - long },
       { x: n.x, y: n.y - gap - 2, anchor: 'middle', left: n.x - long / 2 },
       { x: n.x, y: n.y + gap + 14, anchor: 'middle', left: n.x - long / 2 },
+      ...[-gap, gap + 12, -gap - 14, gap + 26].flatMap((dy) => [
+        { x: n.x + 4, y: n.y + dy, anchor: 'start', left: n.x + 4 },
+        { x: n.x - 4, y: n.y + dy, anchor: 'end', left: n.x - 4 - long },
+      ]),
     ]
-      .map((at) => {
+      .map((at, far) => {
         const box = [at.left, at.y - 17, at.left + long, at.y + 6];
         const free =
           box[0]! > -20 &&
@@ -102,7 +107,14 @@ export function names(i: number) {
           );
         const under = nodes.map((_, m) => m).filter((m) => hits(box, m));
         const key = under.filter((m) => named.includes(m) || picked.includes(m)).length;
-        return { ...at, box, free, key, cost: under.length + key * 10 };
+        const chosen = under.filter((m) => picked.includes(m)).length;
+        return {
+          ...at,
+          box,
+          free,
+          key,
+          cost: far / 2 + under.length + key * 10 + chosen * 100,
+        };
       })
       // The names that explain the closest match are always there, even if they cover a dot.
       .filter((at) => at.free && (at.key === 0 || first.includes(k)))
@@ -120,6 +132,19 @@ export const short = (n: Node) =>
 
 const list = (all: string[]) => all.join(' and ');
 
+/** Some earlier cases are only known by where they were reported. */
+const caseName = (name: string) =>
+  / v /.test(name)
+    ? name.replace(/\.$/, '')
+    : `an earlier case (${name.replace(/^\((.*?)\)/, '$1')})`;
+
+/** What the match for each of the three choices is about, read from the judgments. */
+const ABOUT: Record<string, string> = {
+  '2008_P_8': 'a 2010 fight over the name “Infosys”',
+  '2011_S_308': 'a 2014 fight over a sugar mill’s land',
+  '2011_I_16': 'a 1971 case against an army major',
+};
+
 /** "Sections 46 and 56 of the Trade and Merchandise Marks Act" */
 function phrase(shared: number[]) {
   const acts = new Map<string, string[]>();
@@ -127,7 +152,7 @@ function phrase(shared: number[]) {
   for (const { kind, name } of shared.map((k) => nodes[k]!)) {
     const [part, act] = name!.split(', ');
     if (kind === 'act') rest.push(`the ${name}`);
-    else if (kind === 'case') rest.push(name!);
+    else if (kind === 'case') rest.push(caseName(name!));
     else {
       const of = act ?? 'Constitution';
       acts.set(of, [...(acts.get(of) ?? []), part!]);
@@ -142,12 +167,13 @@ function phrase(shared: number[]) {
 }
 
 export function because(i: number) {
-  const { near, why } = nodes[i]!;
+  const { id, near, why } = nodes[i]!;
   const shared = why![0]!;
+  const closest = nodes[near![0]!]!;
   return (
-    `<p><strong>The closest is from ${nodes[near![0]!]!.year}</strong><br>` +
+    `<p><strong>The closest is ${ABOUT[id!] ?? `a ${closest.year} ${closest.area!.toLowerCase()} case`}</strong><br>` +
     (shared.length
-      ? `Both rely on ${phrase(shared)}.`
+      ? `Both cite ${phrase(shared)}.`
       : 'They share no laws, so it matched on meaning alone.') +
     '</p>'
   );

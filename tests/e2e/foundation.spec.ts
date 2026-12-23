@@ -190,7 +190,7 @@ test.describe('POST /api/contact', () => {
         name: 'Bot',
         email: 'bot@example.com',
         message: 'This message is long enough to pass validation checks.',
-        company: 'filled in by a bot',
+        website: 'filled in by a bot',
         startedAt: Date.now() - 10_000,
       },
     });
@@ -205,4 +205,15 @@ test.describe('POST /api/contact', () => {
     expect(response.status()).toBe(405);
     expect(response.headers()['allow']).toBe('POST');
   });
+});
+
+test('a phone can reach every section from the menu', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const menu = page.locator('.site-head .menu');
+  await menu.locator('summary').click();
+  await expect(menu.getByRole('link')).toHaveText(['Work', 'Experience', 'About', 'Contact']);
+  await menu.getByRole('link', { name: 'Experience' }).click();
+  await expect(menu).not.toHaveAttribute('open');
+  await expect(page.locator('#experience')).toBeInViewport();
 });

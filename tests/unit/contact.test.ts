@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  detectBot,
-  ERROR_COPY,
-  HONEYPOT_FIELD,
-  LIMITS,
-  MAX_FORM_AGE_MS,
-  MIN_FILL_MS,
-} from '@/lib/contact';
+import { detectBot, ERROR_COPY, HONEYPOT_FIELD, LIMITS, MIN_FILL_MS } from '@/lib/contact';
 import {
   contactFormSchema,
   formatFieldErrors,
@@ -131,9 +124,9 @@ describe('detectBot', () => {
     expect(detectBot(meta, now)).toEqual({ isBot: true, reason: 'too-fast' });
   });
 
-  it('flags a stale form', () => {
-    const meta = submissionMetaSchema.parse({ startedAt: now - MAX_FORM_AGE_MS - 1 });
-    expect(detectBot(meta, now)).toEqual({ isBot: true, reason: 'stale' });
+  it('accepts a form that was left open for days', () => {
+    const meta = submissionMetaSchema.parse({ startedAt: now - 3 * 24 * 60 * 60 * 1_000 });
+    expect(detectBot(meta, now)).toEqual({ isBot: false });
   });
 
   it('flags a forged future timestamp', () => {

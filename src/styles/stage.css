@@ -302,7 +302,11 @@
   background: var(--deep);
 }
 :is(.route, .legal) .picks button[aria-pressed='true'] {
+  background: var(--amber);
   color: var(--ink);
+}
+.route .picks button[aria-pressed='true'] {
+  background: #fff;
 }
 .js :is(.route, .legal) .picks button[aria-pressed='true'] {
   background: var(--ink);
@@ -472,16 +476,16 @@
     padding: 2px 6px 3px;
     font-size: 14px;
   }
-  /* The board goes straight under what changes it. */
-  .chess .frame {
+  /* The board and the graph go straight under what changes them. */
+  :is(.chess, .legal) .frame {
     display: flex;
     flex-direction: column;
     gap: 14px;
   }
-  .chess .words {
+  :is(.chess, .legal) .words {
     display: contents;
   }
-  .chess .slot {
+  :is(.chess, .legal) .slot {
     min-height: 0;
     justify-content: center;
   }
@@ -491,8 +495,16 @@
   .chess .answer ul {
     gap: 0;
   }
-  .chess .more {
+  :is(.chess, .legal) .more {
     order: 3;
+  }
+  .legal .slot {
+    flex: none;
+    width: 100%;
+    aspect-ratio: 1.21;
+  }
+  :is(.route, .legal) .answer strong {
+    font-size: 20px;
   }
 }
 
@@ -650,9 +662,15 @@
   .live .board {
     width: min(100%, 680px, calc(100svh - 424px));
   }
+  /* The last screen may run past the fold, because the page scrolls on from it. */
+  .live .legal .pin {
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
 }
 @media (max-width: 820px) and (max-height: 720px) {
-  .live .roomy {
+  .live .valley .roomy {
     display: none;
   }
   .live .words {

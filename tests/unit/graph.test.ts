@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FIRST, LEGAL, at, because, edges, lit, names, nodes } from '@/lib/graph';
+import { FIRST, LEGAL, at, because, edges, lit, names, nodes, short } from '@/lib/graph';
 
 const judgments = nodes.map((_, i) => i).filter((i) => nodes[i]!.kind === 'judgment');
 
@@ -39,9 +39,24 @@ describe('the judgments', () => {
     for (const i of judgments) expect(lit(i).near).toHaveLength(3);
   });
 
+  it('keep names off the picked judgments', () => {
+    for (const { id } of LEGAL) {
+      const picked = [at(id), ...lit(at(id)).near];
+      for (const [k, spot] of names(at(id))) {
+        const long = short(nodes[k]!).length * 9;
+        const left = spot.x - long * { start: 0, middle: 0.5, end: 1 }[spot.anchor]!;
+        const under = picked.filter((m) => {
+          const { x, y } = nodes[m]!;
+          return x > left && x < left + long && y > spot.y - 17 && y < spot.y + 6;
+        });
+        expect(under, short(nodes[k]!)).toEqual([]);
+      }
+    }
+  });
+
   it('say plainly what they share', () => {
     expect(because(FIRST)).toContain(
-      'The closest is from 2010</strong><br>Both rely on Sections 46 and 56 of the Trade and Merchandise Marks Act.',
+      'The closest is a 2010 fight over the name “Infosys”</strong><br>Both cite Sections 46 and 56 of the Trade and Merchandise Marks Act.',
     );
     expect(because(at('2008_C_166'))).toContain('Article 226 of the Constitution');
     expect(because(at('1953_L_1'))).toContain('They share no laws');

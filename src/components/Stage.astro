@@ -69,7 +69,7 @@ for (const m of MOVES) delete fixed[m.from];
       <svg class="fan" id="fan" aria-hidden="true"></svg>
       <div class="frame">
         <div class="words">
-          <h2 id="chess-title">Pick a move. It tells you why.</h2>
+          <h2 id="chess-title">Pick a move. It says what’s good about it.</h2>
           <Picks
             name="chess"
             chosen={first.san}
@@ -138,8 +138,8 @@ for (const m of MOVES) delete fixed[m.from];
           <h2 id="valley-title">Try to put a lake on a hillside</h2>
           <p>
             GeoCounterfactual draws how a real valley could look with new dams, and a critic
-            sends back any picture that breaks physics. This is its first rule, on real
-            elevation from Kadapa, Andhra Pradesh.{' '}
+            sends back pictures that break physics. This is its first rule, on real elevation
+            from Kadapa, Andhra Pradesh.{' '}
             <span class="moving"> Click the land to try a spot of your own.</span>
           </p>
           <Picks
@@ -158,7 +158,8 @@ for (const m of MOVES) delete fixed[m.from];
           </div>
           <p class="more">
             <span class="roomy">
-              With the critic on, pictures that break a rule fell from 13% to 3%.{' '}
+              The slope rule is one of four. Over 30 test runs, sending pictures back cut the
+              ones that broke a rule from 4 to 1.{' '}
             </span>
             <a href="/projects/geocounterfactual">How it works</a>
           </p>
@@ -193,9 +194,9 @@ for (const m of MOVES) delete fixed[m.from];
             RouteWise picks one of 13 AI models for each question. When mistakes are cheap it
             uses cheap models, and when they aren’t it pays for better ones.
           </p>
-          <Picks name="route" chosen={STOPS[0].id} options={STOPS} />
+          <Picks name="route" chosen={STOPS[1].id} options={STOPS} />
           <div class="answer" id="route-answer" aria-live="polite">
-            <Fragment set:html={answer(STOPS[0])} />
+            <Fragment set:html={answer(STOPS[1])} />
           </div>
           <p class="more">
             Each dot is one of 3,738 benchmark questions. Dark ones were answered right.{' '}

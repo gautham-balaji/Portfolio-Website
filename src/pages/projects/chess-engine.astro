@@ -10,13 +10,14 @@ import saliency from '@/assets/projects/chess/saliency-board.png';
   <figure>
     <Image
       src={screen}
-      alt="ExplainMate in a game. The board shows a suggested pawn capture, with the model’s score, its three best moves and the reasons for the first one beside it."
+      alt="ExplainMate in a game. Black’s queen has just moved next to a white pawn, and an arrow suggests taking it. The model’s score, its three best moves and the reasons for the first one are beside the board."
       widths={[800, 1400, 2048]}
       sizes="(max-width: 1440px) 90vw, 1280px"
       loading="eager"
     />
     <figcaption>
-      Every suggested move comes with reasons you can check on the board yourself.
+      Here ExplainMate, playing black, has just put its queen where a pawn can take it. Its
+      first suggestion is to take the queen, with reasons you can check on the board.
     </figcaption>
   </figure>
 
@@ -37,9 +38,9 @@ import saliency from '@/assets/projects/chess/saliency-board.png';
         It checks the opponent’s best answer, one move deep, and adjusts.
       </li>
       <li>
-        <strong>Say why</strong>
-        Plain checks on the board decide which reasons are true. The network doesn’t write
-        them.
+        <strong>Give reasons</strong>
+        Plain checks on the board, such as “develops a minor piece”, decide which reasons are
+        true. They tell you what the move does, not how the network reached it.
       </li>
     </ol>
   </section>
@@ -48,8 +49,9 @@ import saliency from '@/assets/projects/chess/saliency-board.png';
     <h2 id="audit">Then I audited my own numbers</h2>
     <div>
       <p>
-        In September I went back and checked every figure we had published. Four didn’t
-        survive. The old charts are still in the repo, with a note saying why they’re wrong.
+        In September I went back over the figures we had published. A few didn’t survive, and
+        these four mattered most. The old charts are still in the repo, with a note saying why
+        they’re wrong.
       </p>
       <table class="stack">
         <thead>
@@ -64,14 +66,15 @@ import saliency from '@/assets/projects/chess/saliency-board.png';
             <th>Speed against Stockfish</th>
             <td data-is="Said:">6.2 times faster</td>
             <td data-is="True:">
-              <b>121 times slower</b>, over 52 positions, both at depth 8
+              <b>121 times slower</b>, over 52 positions, with Stockfish at depth 8 and
+              ExplainMate looking one move ahead
             </td>
           </tr>
           <tr>
             <th>Training positions</th>
             <td data-is="Said:">About 50,000</td>
             <td data-is="True:">
-              <b>10,000</b>, all taken after move ten
+              <b>10,000</b>, nine in ten taken at move ten
             </td>
           </tr>
           <tr>
@@ -123,13 +126,13 @@ import saliency from '@/assets/projects/chess/saliency-board.png';
     <h2 id="limits">What it still can’t do</h2>
     <div>
       <p>
-        It sees one move ahead, so it walks into tactics. It picks Stockfish’s top move in 10
-        of 52 test positions, where random moves would find about 3.
+        It sees one move ahead, so it walks into tactics. It picks Stockfish’s top move in 29
+        of 160 test positions, where random moves would find about 7. In about one position in
+        four, its move is a serious mistake, worth three pawns or more.
       </p>
       <p>
-        The reasons describe the board. They tell you why a move makes sense, not how the
-        network got there. For that there’s a second view after the game: a map of the squares
-        that moved the network’s score most.
+        The reasons can’t show how the network got there. For that there’s a second view after
+        the game: a map of the squares that moved the network’s score most.
       </p>
       <figure>
         <Image

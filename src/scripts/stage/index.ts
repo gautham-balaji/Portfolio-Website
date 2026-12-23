@@ -161,9 +161,11 @@ async function start() {
     scenes.forEach((s, k) => {
       s.classList.toggle('here', k === here);
       s.classList.toggle('settled', k === rest);
-      // On a phone the words cross the points, so they wait until those have landed.
-      const early = innerWidth <= 820 ? smooth(-0.3, -0.06, t - k) : 1;
-      frames[k]!.style.opacity = String(Math.min(early, 1 - smooth(0.2, 0.42, t - k)));
+      // On a phone the words cross the points, so they come last and go first.
+      const phone = innerWidth <= 820;
+      const come = phone ? smooth(-0.1, -0.015, t - k) : 1;
+      const go = phone ? smooth(0.03, 0.17, t - k) : smooth(0.2, 0.42, t - k);
+      frames[k]!.style.opacity = String(Math.min(come, 1 - go));
     });
     cue.style.opacity = String(1 - smooth(0, 0.06, begun ? t : 0));
     if (t < 0.06) dust.draw(dt, peek);
