@@ -30,6 +30,9 @@ if (!flagship) {
 
 const f = flagship.data;
 
+/** The flagship's hero figure, used for the media block below. */
+const flagshipHero = f.figures.find((figure) => figure.figure === 1);
+
 /* Earliest year across the set, so the range is accurate rather than derived
    from the flagship alone (VERA is 2025, the flagship is 2026). */
 const earliestYear = Math.min(...projects.map((p) => p.data.year));
@@ -60,10 +63,18 @@ const earliestYear = Math.min(...projects.map((p) => p.data.year));
 
     <div class="grid-12 flagship-body" data-reveal>
       <div class="flagship-media">
+        {/* The flagship's own figure 1, so the homepage shows the real capture
+            the moment the project page has one and falls back to the plate
+            when it does not. The caption stays the homepage's own shorter
+            line; everything else (asset, alt text, provenance, ratio) comes
+            from the content entry rather than being repeated here. */}
         <FigurePlate
           figure="01"
           caption="XAI Chess Engine interface: board, live analysis, ranked moves and generated explanations."
-          ratio="16 / 10"
+          ratio={flagshipHero?.ratio ?? '16 / 10'}
+          src={flagshipHero?.src}
+          alt={flagshipHero?.alt}
+          source={flagshipHero?.source}
           sizes="(min-width: 1024px) 62vw, 100vw"
         />
       </div>

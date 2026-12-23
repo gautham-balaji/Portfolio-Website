@@ -171,6 +171,18 @@ figures:
     kind: screenshot
     span: full
     ratio: 16 / 9
+    src: ../../assets/projects/chess/interface.png
+    alt: >-
+      The engine's interface nine moves into a game. A chessboard carries the
+      current position with an arrow drawn over the suggested move, an
+      evaluation bar runs down its left edge, and a panel reads "model
+      evaluation -3.87, -386.9 cp, Black is better" above a note that this is
+      the model's own estimate rather than a Stockfish evaluation. Below it the
+      three ranked candidate moves cxd3, Bxc7 and Be5 are listed with their
+      scores, and a panel headed "why play cxd3?" gives two checkable reasons:
+      captures an opponent piece, and increases board control by fourteen
+      squares.
+    source: Local run, chess-bot repository.
     caption: >-
       The interface during play: board, live evaluation, the top three candidate
       moves and the generated explanation for the chosen move.
@@ -185,7 +197,16 @@ figures:
   - figure: 3
     kind: chart
     span: half
-    ratio: 4 / 3
+    ratio: 339 / 277
+    src: ../../assets/projects/chess/saliency.png
+    alt: >-
+      An 8x8 heat map over the board squares, warmer where the network's
+      attribution is larger. Values are normalised to a maximum of 1.00, which
+      falls on f3, with 0.92 on d3 and smaller values scattered across the back
+      ranks. The application labels it "model attention" and states that it is
+      an Integrated Gradients attribution showing which squares influenced the
+      model's evaluation.
+    source: Local run, chess-bot repository.
     caption: >-
       Integrated Gradients saliency over the board, showing which squares moved
       the network's evaluation most.
