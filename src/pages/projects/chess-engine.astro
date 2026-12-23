@@ -10,14 +10,13 @@ import saliency from '@/assets/projects/chess/saliency-board.png';
   <figure>
     <Image
       src={screen}
-      alt="ExplainMate in a game. Black’s queen has just moved next to a white pawn, and an arrow suggests taking it. The model’s score, its three best moves and the reasons for the first one are beside the board."
+      alt="ExplainMate four moves into a game, with the visitor playing white. An arrow suggests a knight move. Beside the board are the model’s own score, its three best moves with their scores, and the reasons for the first one."
       widths={[800, 1400, 2048]}
       sizes="(max-width: 1440px) 90vw, 1280px"
       loading="eager"
     />
     <figcaption>
-      Here ExplainMate, playing black, has just put its queen where a pawn can take it. Its
-      first suggestion is to take the queen, with reasons you can check on the board.
+      Four moves into a game. Every suggestion comes with reasons you can check on the board.
     </figcaption>
   </figure>
 
@@ -36,6 +35,11 @@ import saliency from '@/assets/projects/chess/saliency-board.png';
       <li>
         <strong>Look at the reply</strong>
         It checks the opponent’s best answer, one move deep, and adjusts.
+      </li>
+      <li>
+        <strong>Check what gets taken</strong>
+        It plays out the captures that could follow, and marks a move down for every piece it
+        would lose.
       </li>
       <li>
         <strong>Give reasons</strong>
@@ -126,9 +130,14 @@ import saliency from '@/assets/projects/chess/saliency-board.png';
     <h2 id="limits">What it still can’t do</h2>
     <div>
       <p>
-        It sees one move ahead, so it walks into tactics. It picks Stockfish’s top move in 29
-        of 160 test positions, where random moves would find about 7. In about one position in
-        four, its move is a serious mistake, worth three pawns or more.
+        It used to give pieces away. The network learned from quiet positions, so a queen
+        stepping next to a pawn looked fine to it. In December I added the check on captures.
+        On 200 positions from real games, serious mistakes went from 40% of its moves to 7%.
+      </p>
+      <p>
+        It still misses anything that needs a quiet move to see, like a fork or a trapped
+        piece. It picks Stockfish’s top move in 75 of those 200 positions, where random moves
+        would find about 17.
       </p>
       <p>
         The reasons can’t show how the network got there. For that there’s a second view after

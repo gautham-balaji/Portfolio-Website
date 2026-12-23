@@ -27,10 +27,19 @@ const next = PROJECTS[(index + 1) % PROJECTS.length]!;
         <div>
           <p class="lead">{project.summary}</p>
           <p>{project.made}</p>
-          {project.code && (
-            <a class="btn" href={project.code}>
-              See the code
-            </a>
+          {(project.live || project.code) && (
+            <p class="links">
+              {project.live && (
+                <a class="btn" href={project.live.url}>
+                  {project.live.label}
+                </a>
+              )}
+              {project.code && (
+                <a class:list={['btn', { line: project.live }]} href={project.code}>
+                  See the code
+                </a>
+              )}
+            </p>
           )}
         </div>
       </div>
@@ -80,6 +89,11 @@ const next = PROJECTS[(index + 1) % PROJECTS.length]!;
     justify-items: start;
     gap: 18px;
     color: var(--soft);
+  }
+  .top .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
   }
   .top .lead {
     color: #fff;

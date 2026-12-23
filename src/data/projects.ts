@@ -5,6 +5,8 @@ export interface Project {
   headline: string;
   summary: string;
   made: string;
+  /** Somewhere to use it, and what the button says. */
+  live?: { url: string; label: string };
   code?: string;
 }
 
@@ -18,7 +20,7 @@ export const PROJECTS = [
     headline: 'ExplainMate gives you reasons you can check',
     summary:
       'A chess engine you can play against that gives reasons for its moves in plain words. Later I went back over the numbers I had published about it, and four of the main ones were wrong.',
-    made: 'Python, TensorFlow and Flask. March to September 2026.',
+    made: 'Python, TensorFlow and Flask. March to December 2026.',
     code: `${REPO}/chess-bot`,
   },
   {
@@ -45,6 +47,7 @@ export const PROJECTS = [
     summary:
       'It reads Indian court judgments, joins them up by the laws they apply and the cases they cite, and finds the ones most like each other.',
     made: 'Python, sentence embeddings and NetworkX. Built in 2026.',
+    code: `${REPO}/legal-nlp-with-knowledge-graphs`,
   },
 ] as const satisfies readonly Project[];
 
