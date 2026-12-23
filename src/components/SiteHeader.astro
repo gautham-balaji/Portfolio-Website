@@ -1,0 +1,155 @@
+---
+import { RESUME_PATH, SITE } from '@/lib/site';
+
+interface Props {
+  /** On the homepage the header stays put and takes the colour of what is under it. */
+  follow?: boolean;
+}
+const { follow = false } = Astro.props;
+const home = follow ? '' : '/';
+const LINKS = [
+  ['work', 'Work'],
+  ['experience', 'Experience'],
+  ['about', 'About'],
+  ['contact', 'Contact'],
+];
+---
+
+<header class:list={['site-head', { follow }]}>
+  <div class="wrap">
+    <a class="name" href={follow ? '#main' : '/'}>
+      {SITE.name}
+    </a>
+    <nav aria-label="Main">
+      {LINKS.map(([id, label]) => (
+        <a class="wide" href={`${home}#${id}`}>
+          {label}
+        </a>
+      ))}
+      <a href={RESUME_PATH} download>
+        Résumé
+      </a>
+      <details class="menu">
+        <summary>Menu</summary>
+        <div>
+          {LINKS.map(([id, label]) => (
+            <a href={`${home}#${id}`}>{label}</a>
+          ))}
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-head {
+    position: absolute;
+    z-index: 20;
+    inset: 0 0 auto;
+    color: #fff;
+  }
+  .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    height: 72px;
+  }
+  a {
+    padding: 10px 0;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  .name {
+    font-weight: 700;
+  }
+  nav {
+    display: flex;
+    gap: clamp(16px, 2.2vw, 30px);
+  }
+  .menu {
+    display: none;
+  }
+  summary {
+    padding: 10px 0;
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu div {
+    position: absolute;
+    inset: 100% 0 auto;
+    display: grid;
+    padding: 6px var(--side) 14px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 18px 30px rgb(11 20 55 / 0.22);
+  }
+  .menu div a {
+    padding: 13px 0;
+    border-bottom: 1px solid var(--hair);
+    font-size: 21px;
+    font-weight: 700;
+  }
+  .menu div a:last-child {
+    border: 0;
+  }
+  :global(.js) .follow {
+    position: fixed;
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+  :global(.js[data-under='paper']) .follow {
+    color: var(--ink);
+    background: rgb(246 248 255 / 0.995);
+  }
+  :global(.js[data-under='amber']) .follow {
+    color: var(--ink);
+  }
+  :global(.js[data-under='deep']) .follow {
+    background: var(--deep);
+  }
+  :global(.js[data-under='lift']) .follow {
+    background: var(--lift);
+  }
+  :global(.js[data-under='ink']) .follow {
+    background: rgb(11 20 55 / 0.995);
+  }
+  @media (max-width: 820px) {
+    .wrap {
+      height: 60px;
+    }
+    .wide {
+      display: none;
+    }
+    .menu {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  import '@/scripts/under';
+
+  // The phone menu closes once it has done its job.
+  const menu = document.querySelector<HTMLDetailsElement>('.site-head .menu');
+  const summary = menu?.querySelector('summary');
+  menu?.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a')) menu.open = false;
+  });
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !menu?.open) return;
+    menu.open = false;
+    summary?.focus();
+  });
+  addEventListener('pointerdown', (e) => {
+    if (menu?.open && !menu.contains(e.target as Node)) menu.open = false;
+  });
+</script>

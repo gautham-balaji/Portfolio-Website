@@ -1,0 +1,125 @@
+---
+/** The training chart I published next to the training run that really happened. */
+import real from '@/data/chessLoss.json';
+
+const W = 460;
+const H = 250;
+const PAD = { left: 46, right: 104, top: 14, bottom: 30 };
+
+// The published chart came from this formula plus random noise, left out here.
+const drawn = Array.from({ length: 50 }, (_, i) => [
+  25000 * Math.exp(-(i + 1) / 15) + 15000,
+  28000 * Math.exp(-(i + 1) / 15) + 17500,
+]);
+
+// Error left, as a share of where that line started.
+const chart = (raw: number[][]) => {
+  const first = raw[0]!;
+  const rows = raw.map((row) => row.map((v, k) => v / (first[k] ?? 1)));
+  const x = (i: number) => PAD.left + (i * (W - PAD.left - PAD.right)) / (rows.length - 1);
+  const y = (v: number) => PAD.top + (1 - v) * (H - PAD.top - PAD.bottom);
+  const line = (k: number) =>
+    rows.map((r, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(r[k]!).toFixed(1)}`).join('');
+  const end = (k: number) => rows.at(-1)![k]!;
+  return { y, lines: [line(0), line(1)], ends: [end(0), end(1)], last: rows.length };
+};
+const pair = [
+  { title: 'The chart I published', data: chart(drawn) },
+  { title: 'The real training run', data: chart(real) },
+];
+// Keep the two end labels from sitting on each other.
+const spread = ([a, b]: number[], y: (v: number) => number) => {
+  const mid = 0.5 * (y(a!) + y(b!));
+  const gap = Math.max(20, y(a!) - y(b!));
+  return [mid + gap / 2, mid - gap / 2];
+};
+---
+
+<div class="pair">
+  {pair.map(({ title, data }) => {
+    const labels = spread(data.ends, data.y);
+    return (
+      <div>
+        <h3>{title}</h3>
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          role="img"
+          aria-label={`${title}: error left at the end, as a share of the start. Training ${Math.round(data.ends[0]! * 100)}%, unseen positions ${Math.round(data.ends[1]! * 100)}%.`}
+        >
+          {[0, 0.5, 1].map((v) => (
+            <>
+              <line
+                class="grid"
+                x1={PAD.left}
+                x2={W - PAD.right}
+                y1={data.y(v)}
+                y2={data.y(v)}
+              />
+              <text x={PAD.left - 8} y={data.y(v) + 5} text-anchor="end">
+                {v * 100}%
+              </text>
+            </>
+          ))}
+          <path class="unseen" d={data.lines[1]} />
+          <path class="train" d={data.lines[0]} />
+          <text class="train" x={W - PAD.right + 8} y={labels[0]! + 5}>
+            Training
+          </text>
+          <text class="unseen" x={W - PAD.right + 8} y={labels[1]! + 5}>
+            Unseen
+          </text>
+          <text x={PAD.left} y={H - 6}>
+            Round 1
+          </text>
+          <text x={W - PAD.right} y={H - 6} text-anchor="end">
+            {data.last}
+          </text>
+        </svg>
+      </div>
+    );
+  })}
+</div>
+
+<style>
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 28px 40px;
+  }
+  h3 {
+    margin-bottom: 10px;
+    font-size: 21px;
+  }
+  svg {
+    width: 100%;
+    overflow: visible;
+  }
+  .grid {
+    stroke: var(--hair);
+    stroke-width: 1.5;
+  }
+  path {
+    fill: none;
+    stroke-width: 3;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  path.train {
+    stroke: var(--mid);
+  }
+  path.unseen {
+    stroke: var(--ink);
+  }
+  text {
+    fill: var(--quiet);
+    font-size: 16px;
+  }
+  text.train {
+    fill: #3a5bc9;
+    font-weight: 700;
+  }
+  text.unseen {
+    fill: var(--ink);
+    font-weight: 700;
+  }
+</style>

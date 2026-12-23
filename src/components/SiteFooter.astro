@@ -1,0 +1,33 @@
+---
+import { SITE } from '@/lib/site';
+---
+
+<footer>
+  <div class="wrap">
+    <p>
+      {SITE.name}, {SITE.locationShort}
+    </p>
+    <p class="credits">
+      Chess pieces by Colin M.L. Burnett. Satellite picture contains modified Copernicus
+      Sentinel data. Elevation from the Copernicus DEM. Judgments from Law-AI, IIT Kharagpur.
+    </p>
+  </div>
+</footer>
+
+<style>
+  footer {
+    background: var(--deep);
+    color: var(--soft);
+  }
+  .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 48px;
+    padding-block: 28px 36px;
+    font-size: 16px;
+  }
+  .credits {
+    max-width: 44em;
+  }
+</style>

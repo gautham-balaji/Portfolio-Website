@@ -1,0 +1,28 @@
+---
+/**
+ * The things a visitor can try: big, white and always in the same place next to
+ * whatever they change. One amber marker slides to the current choice.
+ */
+interface Props {
+  name: string;
+  options: readonly { id: string; label: string; short?: string; icon?: string }[];
+  /** Shown as chosen before any script runs. */
+  chosen?: string;
+}
+const { name, options, chosen } = Astro.props;
+---
+
+<div class="picks" data-picks={name}>
+  <span class="mark" aria-hidden="true"></span>
+  {options.map((o) => (
+    <button type="button" data-id={o.id} aria-pressed={o.id === chosen ? 'true' : 'false'}>
+      {o.icon && <img src={o.icon} alt="" width="36" height="36" />}
+      <span class:list={{ long: o.short }}>{o.label}</span>
+      {o.short && (
+        <span class="short" aria-hidden="true">
+          {o.short}
+        </span>
+      )}
+    </button>
+  ))}
+</div>

@@ -44,26 +44,26 @@ async function fulfillJson(route: Route, body: ContactResponse, status = 200) {
 async function fillValidForm(page: Page) {
   await expect(page.locator('form.contact-form input[name="startedAt"]')).toBeAttached();
 
-  await page.getByLabel('Name').fill('Ada Lovelace');
-  await page.getByLabel('Email').fill('ada@example.com');
+  await page.getByLabel('Your name').fill('Ada Lovelace');
+  await page.getByLabel('Your email').fill('ada@example.com');
   await page
-    .getByLabel('Message')
+    .getByLabel('What are you working on?')
     .fill('I would like to talk to you about a backend systems role.');
 }
 
 test.describe('contact form: structure and accessibility', () => {
   test('every field has an associated label', async ({ page }) => {
     await page.goto('/#contact');
-    await expect(page.getByLabel('Name')).toBeVisible();
-    await expect(page.getByLabel('Email')).toBeVisible();
-    await expect(page.getByLabel('Message')).toBeVisible();
+    await expect(page.getByLabel('Your name')).toBeVisible();
+    await expect(page.getByLabel('Your email')).toBeVisible();
+    await expect(page.getByLabel('What are you working on?')).toBeVisible();
   });
 
   test('the honeypot is present but excluded from the tab order', async ({ page }) => {
     await page.goto('/#contact');
-    const honeypot = page.locator('#contact-company');
+    const honeypot = page.locator('#contact-website');
     await expect(honeypot).toHaveAttribute('tabindex', '-1');
-    await expect(honeypot).toHaveAttribute('name', 'company');
+    await expect(honeypot).toHaveAttribute('name', 'website');
     // Visually hidden, not display:none -- a naive bot filling "every input"
     // by DOM query still finds it, which is the point of a honeypot.
     await expect(page.locator('.honeypot')).toHaveCSS('clip-path', /inset/);
@@ -71,20 +71,20 @@ test.describe('contact form: structure and accessibility', () => {
 
   test('required fields carry real HTML5 constraints', async ({ page }) => {
     await page.goto('/#contact');
-    await expect(page.getByLabel('Name')).toHaveAttribute('required', '');
-    await expect(page.getByLabel('Email')).toHaveAttribute('type', 'email');
-    await expect(page.getByLabel('Message')).toHaveAttribute('required', '');
+    await expect(page.getByLabel('Your name')).toHaveAttribute('required', '');
+    await expect(page.getByLabel('Your email')).toHaveAttribute('type', 'email');
+    await expect(page.getByLabel('What are you working on?')).toHaveAttribute('required', '');
   });
 
   test('is keyboard operable end to end', async ({ page }) => {
     await page.goto('/#contact');
-    await page.getByLabel('Name').focus();
+    await page.getByLabel('Your name').focus();
     await page.keyboard.type('Ada Lovelace');
     await page.keyboard.press('Tab');
-    await expect(page.getByLabel('Email')).toBeFocused();
+    await expect(page.getByLabel('Your email')).toBeFocused();
     await page.keyboard.type('ada@example.com');
     await page.keyboard.press('Tab');
-    await expect(page.getByLabel('Message')).toBeFocused();
+    await expect(page.getByLabel('What are you working on?')).toBeFocused();
     await page.keyboard.type('A message long enough to pass validation checks.');
   });
 
@@ -120,7 +120,7 @@ test.describe('contact form: client-side wiring', () => {
     expect(body.email).toBe('ada@example.com');
     expect(typeof body.startedAt).toBe('number');
     expect(body.startedAt as number).toBeGreaterThan(Date.now() - 60_000);
-    expect(body.company).toBe('');
+    expect(body.website).toBe('');
   });
 
   test('shows a submitting state through more than button text alone', async ({ page }) => {
@@ -214,7 +214,7 @@ test.describe('contact form: success', () => {
     await page.getByRole('button', { name: 'Send message' }).click();
     await page.getByRole('button', { name: 'Send another message' }).click();
 
-    await expect(page.getByLabel('Name')).toHaveValue('');
+    await expect(page.getByLabel('Your name')).toHaveValue('');
     await expect(page.getByRole('button', { name: 'Send message' })).toBeVisible();
   });
 });
@@ -242,20 +242,20 @@ test.describe('contact form: errors', () => {
       fulfillJson(route, { ok: false, error: 'validation', fieldErrors }, 400),
     );
 
-    await page.getByLabel('Name').fill('Ada Lovelace');
-    await page.getByLabel('Email').fill('ada@example.com');
+    await page.getByLabel('Your name').fill('Ada Lovelace');
+    await page.getByLabel('Your email').fill('ada@example.com');
     await page
-      .getByLabel('Message')
+      .getByLabel('What are you working on?')
       .fill('A message long enough to pass client-side validation.');
     await page.getByRole('button', { name: 'Send message' }).click();
 
-    const email = page.getByLabel('Email');
+    const email = page.getByLabel('Your email');
     await expect(email).toHaveAttribute('aria-invalid', 'true');
     await expect(page.locator('#contact-email-error')).toHaveText(fieldErrors.email);
     await expect(email).toBeFocused();
 
     // The value the visitor already typed must survive a failed submit.
-    await expect(page.getByLabel('Name')).toHaveValue('Ada Lovelace');
+    await expect(page.getByLabel('Your name')).toHaveValue('Ada Lovelace');
   });
 
   test('a rate-limited response is announced and explains when to retry', async ({ page }) => {
@@ -370,7 +370,7 @@ test.describe('contact form: works without JavaScript', () => {
     // The honeypot exists in the DOM (see the structural test above); a real
     // browser without JS submits whatever value is present, so setting one
     // stands in for "an automated filler completed every input it found".
-    await page.locator('#contact-company').fill('Automated Co');
+    await page.locator('#contact-website').fill('Automated Co');
 
     await page.locator('form.contact-form button[type="submit"]').click();
 
@@ -464,7 +464,7 @@ test.describe('contact form: works without JavaScript', () => {
     await page.locator('#contact-name').fill('Bot');
     await page.locator('#contact-email').fill('bot@example.com');
     await page.locator('#contact-message').fill('This message is long enough to pass checks.');
-    await page.locator('#contact-company').fill('Automated Co');
+    await page.locator('#contact-website').fill('Automated Co');
 
     await page.locator('form.contact-form button[type="submit"]').click();
 

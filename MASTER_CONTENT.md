@@ -1,3 +1,21 @@
+# READ FIRST: CORRECTIONS, DECEMBER 2026
+
+These were checked against the project code. Where the older text below disagrees, this section is right.
+
+- **Credits**: some of these began as team projects, so never describe those as solo work. RouteWise was built alone.
+- **ExplainMate (chess)**: trained on 10,000 positions, not about 50,000, and 91.5% of them are at move ten (ply 20). Correlation with Stockfish is 0.708 on about 2,000 held-out positions; the 0.506 came from a sample of 50. It is about 121 times slower than Stockfish at depth 8, not faster, while looking only one move ahead itself. With the capture check (added 23 December 2026, made stronger on the 24th) it finds Stockfish's top move in 76 of 200 positions from move 13 on in real games (random: about 17) and makes a mistake worth over 300 centipawns in 7.3% (14 of 191); without the check, 39.8% (76 of 191). In 200 real openings, 1.5% (3 of 199) with it and 31% (62 of 200) without. Its reasons describe the move, not how the network chose it. The old training-loss chart was drawn from a formula. The Random Forest and MLP are not used when it plays. Live since 23 December 2026 at https://explainmate-ashy.vercel.app/.
+- **Legal NLP**: rebuilt in December 2026 and tested on 50 real Supreme Court judgments. It finds 77 of 77 sections in test sentences and ties 72 to the right law; its closest match is from the same area of law 64% of the time (20% by chance; the best of five mixes, 95% range about 50% to 76%); it guesses the area for 32 of 50. The first version found 22 of 77, matched 34% and got 9 of 50. There is no SHAP, LIME, BERT or spaCy in it, and nothing ever supported 0.92 accuracy, 0.87 F1 or 0.78 MAP@10. The numbers come from `python -m scripts.evaluate` in its own repo.
+- **RouteWise (llm-router)**: the numbers come from its own reports and were run again from scratch in December 2026 with the same result. On familiar kinds of question it gets 67.0% right for $104 or 68.5% for $136, against GPT-5's 66.0% for $137. On kinds it never saw it only matches GPT-5, and always using DeepSeek R1 is better and cheaper. Live accuracy is not measured, so don't claim any. The code is not published.
+- **Sundaram Finance**: the churn model used a public bank dataset of 10,000 customers. Do not call it "real-world banking data".
+- **GeoCounterfactual**: the generator is fine-tuned now. With the critic on, pictures that break a rule fell from 13% to 3% over 30 runs a side (4 to 1). None of those were the slope rule, which never failed; infrared is estimated from colour; and the "land outside" rule cannot fail with this generator. Say so wherever the numbers appear.
+- **handy-voice** stays off the site. It was on the `redesign` branch briefly and is in the git history.
+- **VERA** is off the site for now.
+- Visible copy uses sentence case and no em dashes.
+
+The site's own copy lives in `src/components`, `src/pages/projects` and `src/data`.
+
+---
+
 # Gautham Balaji Portfolio
 ## Master Content Specification
 
@@ -371,7 +389,7 @@ Co-builder
 
 ## Team
 
-Gautham Balaji + Naren Kumar
+Gautham Balaji
 
 ## Stack
 

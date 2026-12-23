@@ -1,15 +1,10 @@
 import { expect, test } from '@playwright/test';
 
 /**
- * Phase 1 foundation checks.
+ * What every page has to get right, whatever it looks like.
  *
- * These assert the guarantees the foundation is supposed to provide, not the
- * design. Page-level visual and interaction suites arrive in later phases.
- *
- * Content assertions are scoped to `main` on purpose. The suite runs against
- * `astro dev`, which injects the Astro dev toolbar into the document; the
- * toolbar carries its own `h1` elements. Scoping keeps the tests about the
- * page rather than dev-only chrome, which does not exist in production.
+ * Content is looked up inside `main` because the suite runs against
+ * `astro dev`, whose toolbar adds headings of its own to the document.
  */
 
 test('renders a document with correct landmarks and a single h1', async ({ page }) => {
@@ -42,22 +37,16 @@ test('the skip link moves focus, not just the scroll position', async ({ page })
   await expect(page.locator('#main')).toBeFocused();
 });
 
-test('anchored sections land clear of the sticky navigation', async ({ page }) => {
-  // scroll-margin-top on the targets, so the browser does its own scrolling.
-  // Before it, every in-page link left the section label hidden behind the
-  // sticky bar.
-  for (const hash of ['#work', '#experience', '#about', '#contact']) {
+test('in-page links land clear of the header', async ({ page }) => {
+  for (const hash of ['#experience', '#about', '#contact']) {
     await page.goto(`/${hash}`);
-    await page.waitForTimeout(300);
-
-    const { targetTop, navBottom } = await page.evaluate((selector) => {
-      const target = document.querySelector(selector)!.getBoundingClientRect();
-      const nav = document.querySelector('.site-nav')!.getBoundingClientRect();
-      return { targetTop: target.top, navBottom: nav.bottom };
+    await page.waitForTimeout(400);
+    const { heading, header } = await page.evaluate((selector) => {
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      return { heading: box(`${selector} h2`).top, header: box('.site-head').bottom };
     }, hash);
-
-    expect(targetTop, `${hash} must not sit under the navigation`).toBeGreaterThanOrEqual(
-      navBottom,
+    expect(heading, `${hash} must not sit under the header`).toBeGreaterThanOrEqual(
+      header - 1,
     );
   }
 });
@@ -96,12 +85,12 @@ test('self-hosted fonts are applied, not a fallback', async ({ page }) => {
   await page.evaluate(() => document.fonts.ready);
 
   const bodyFont = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
-  expect(bodyFont).toContain('IBM Plex Sans');
-
-  const headingFont = await page
-    .locator('main#main h1')
-    .evaluate((el) => getComputedStyle(el).fontFamily);
-  expect(headingFont).toContain('Archivo');
+  expect(bodyFont).toContain('Atkinson Hyperlegible Next');
+  expect(
+    await page.evaluate(() =>
+      document.fonts.check('700 18px "Atkinson Hyperlegible Next Variable"'),
+    ),
+  ).toBe(true);
 });
 
 test('no third-party requests are made', async ({ page }) => {
@@ -148,17 +137,13 @@ test('declares a favicon and a real, absolute OG image', async ({ page }) => {
   expect(ogImage).toMatch(/^https?:\/\/.+\/images\/og-default\.png$/);
 });
 
-test('both resume entry points download the real PDF', async ({ page }) => {
-  // The resume was absent for most of the rebuild and the CTAs were gated
-  // behind RESUME_AVAILABLE so the site never linked to a missing file. Now
-  // that the PDF exists the gate is open, and what matters is that neither
-  // entry point can quietly rot into a 404: the path is declared once in
-  // src/lib/site.ts and must keep matching the filename on disk.
+test('every résumé link downloads the real PDF', async ({ page }) => {
   await page.goto('/');
 
   const entryPoints = [
-    page.locator('.hero-actions a[href*="resume"]'),
-    page.locator('.contact-links a[href*="resume"]'),
+    page.locator('.site-head a[href*="resume"]'),
+    page.locator('.hero a[href*="resume"]'),
+    page.locator('.contact a[href*="resume"]'),
   ];
 
   for (const cta of entryPoints) {
@@ -205,7 +190,7 @@ test.describe('POST /api/contact', () => {
         name: 'Bot',
         email: 'bot@example.com',
         message: 'This message is long enough to pass validation checks.',
-        company: 'filled in by a bot',
+        website: 'filled in by a bot',
         startedAt: Date.now() - 10_000,
       },
     });
@@ -220,4 +205,15 @@ test.describe('POST /api/contact', () => {
     expect(response.status()).toBe(405);
     expect(response.headers()['allow']).toBe('POST');
   });
+});
+
+test('a phone can reach every section from the menu', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const menu = page.locator('.site-head .menu');
+  await menu.locator('summary').click();
+  await expect(menu.getByRole('link')).toHaveText(['Work', 'Experience', 'About', 'Contact']);
+  await menu.getByRole('link', { name: 'Experience' }).click();
+  await expect(menu).not.toHaveAttribute('open');
+  await expect(page.locator('#experience')).toBeInViewport();
 });

@@ -1,0 +1,128 @@
+---
+import CaseLayout from '@/layouts/CaseLayout.astro';
+import RouteCharts from '@/components/case/RouteCharts.astro';
+---
+
+<CaseLayout slug="llm-router">
+  <section aria-labelledby="results">
+    <div>
+      <h2 id="results">
+        Better than GPT-5 for less, on questions like the ones it learned from
+      </h2>
+      <p>
+        On familiar kinds of question it matches GPT-5 for about a quarter less money, or beats
+        it by 2.5 points for the same money.
+      </p>
+      <p>
+        On kinds it has never seen, the advantage goes. It only matches GPT-5, and sending
+        everything to DeepSeek R1 is better and cheaper.
+      </p>
+    </div>
+    <RouteCharts />
+  </section>
+
+  <section aria-labelledby="how">
+    <h2 id="how">How it chooses</h2>
+    <ol class="steps">
+      <li>
+        <strong>Read the question</strong>A small embedding model turns it into numbers. No
+        large model is involved, and choosing takes about 50 milliseconds on a laptop.
+      </li>
+      <li>
+        <strong>Guess who would get it right</strong>A small neural network gives every model a
+        chance of being right, and another estimate says what each would charge.
+      </li>
+      <li>
+        <strong>Weigh the two</strong>
+        It adds the price to the chance of being wrong times what a wrong answer costs you, and
+        takes the lowest. That cost is the one thing you set.
+      </li>
+      <li>
+        <strong>Send it</strong>A local server checks the team’s budget and whether the data is
+        private, then calls the model. If that one fails, the next best answers.
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="numbers">
+    <h2 id="numbers">The numbers</h2>
+    <div>
+      <table class="stack">
+        <thead>
+          <tr>
+            <th>Kinds of question it knows</th>
+            <th>Right</th>
+            <th>Cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Always GPT-5</th>
+            <td data-is="Right">66.0%</td>
+            <td data-is="Cost">$137</td>
+          </tr>
+          <tr>
+            <th>RouteWise, set to save money</th>
+            <td data-is="Right">67.0%</td>
+            <td data-is="Cost">
+              <b>$104</b>
+            </td>
+          </tr>
+          <tr>
+            <th>RouteWise, set for accuracy</th>
+            <td data-is="Right">
+              <b>68.5%</b>
+            </td>
+            <td data-is="Cost">$136</td>
+          </tr>
+          <tr>
+            <th>A perfect chooser</th>
+            <td data-is="Right">85.6%</td>
+            <td data-is="Cost">$25</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        These come from <a href="https://github.com/ynulihao/LLMRouterBench">LLMRouterBench</a>
+        , a public set of answers and prices saved from 13 large models. Nothing was asked
+        live. “Right” is the average over its ten benchmarks, so a big one can’t drown out a
+        small one.
+      </p>
+      <p>
+        The dots on the <a href="/#router">homepage</a> are one of the five test splits, 3,738
+        questions. At one dollar for a wrong answer it gets 65.8% right for $101 there, against
+        GPT-5’s 65.1% for $137.
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="failed">
+    <h2 id="failed">What didn’t help</h2>
+    <div>
+      <p>
+        I tried a fallback for unfamiliar questions, and asking two cheap models before paying
+        for a better one. Neither beat the simple rule, so the simple rule stayed.
+      </p>
+      <p>
+        On familiar questions, when it says it’s 70% sure it’s right about 70% of the time. On
+        unfamiliar ones it’s off by about 23 points, which is why it stops being worth it
+        there.
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="limits">
+    <h2 id="limits">What it can’t tell you yet</h2>
+    <div>
+      <p>
+        The live server works with free Groq and Gemini models, but how often it gets answers
+        right there hasn’t been measured.
+      </p>
+      <p>
+        A perfect chooser would get 85.6% right for $25. RouteWise gets between 5% and 13% of
+        that possible gain, so most of the value is still on the table.
+      </p>
+      <p>The code isn’t published yet.</p>
+    </div>
+  </section>
+</CaseLayout>
