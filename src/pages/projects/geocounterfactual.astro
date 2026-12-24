@@ -10,17 +10,20 @@ import dams from '@/assets/projects/kadapa/dams.jpg';
     <div>
       <h2 id="see">Three dams in Kadapa</h2>
       <p>
-        On the left is a valley in Andhra Pradesh as Sentinel-2 sees it. On the right is the
-        same valley after asking for three check-dams. Blue marks where they would hold water,
-        about 5 hectares in all.
+        On the left is a valley in Andhra Pradesh as Sentinel-2 saw it in 2019. On the right is
+        what came back after asking for three check-dams. The blue lines are the plan, drawn on
+        top: where the dams would hold water, about 5 hectares in all.
       </p>
-      <p>This one passed the critic first time. Drag to compare.</p>
+      <p>
+        Drag to compare, and look under the blue. No pond appeared, and the critic passed it
+        anyway. <a href="#limits">Why that happens</a>
+      </p>
     </div>
     <Compare
       before={today}
       after={dams}
-      beforeLabel="Today"
-      afterLabel="With three dams"
+      beforeLabel="2019"
+      afterLabel="Result, plan in blue"
       alt="Satellite picture of a valley in Kadapa: a brown ridge running from top left to bottom right with fields on both sides"
     />
   </section>
@@ -44,8 +47,8 @@ import dams from '@/assets/projects/kadapa/dams.jpg';
       </li>
       <li>
         <strong>Check it</strong>
-        The critic tests the picture against four rules. If one breaks, the picture goes back
-        to be drawn again with a note of what was wrong. It gets three tries.
+        The critic tests the picture against four rules. If one breaks, the pixels that failed
+        are put back to the original and the rest is drawn again. It gets three tries.
       </li>
     </ol>
   </section>
@@ -91,24 +94,28 @@ import dams from '@/assets/projects/kadapa/dams.jpg';
         <tbody>
           <tr>
             <th>Stable Diffusion 1.5</th>
-            <td>7%</td>
+            <td>5 of 30</td>
             <td>
-              <b>3%</b>
+              <b>0 of 30</b>
             </td>
           </tr>
           <tr>
             <th>My fine-tuned version</th>
-            <td>13%</td>
+            <td>2 of 19</td>
             <td>
-              <b>3%</b>
+              <b>0 of 19</b>
             </td>
           </tr>
         </tbody>
       </table>
       <p>
-        That’s 30 runs in each box, so these are differences of a few pictures. It’s a good
-        sign and not proof yet. If anything, fine-tuning made the pictures break rules more
-        often, which is the best argument for keeping the critic.
+        Sending pictures back cleared all seven failures. But failed pixels go back to the
+        original, so a picture can also pass by changing less. The seven came from three
+        valleys and one random seed. It’s a good sign and not proof yet.
+      </p>
+      <p>
+        Fine-tuning hasn’t helped so far. On the 19 scenes both versions drew, each broke a
+        rule twice. Its test stopped at 19 when the GPU connection dropped.
       </p>
       <p>
         The slope rule never failed in any of these runs, because the plan keeps water off
@@ -136,6 +143,11 @@ import dams from '@/assets/projects/kadapa/dams.jpg';
   <section aria-labelledby="limits">
     <h2 id="limits">What it can’t tell you yet</h2>
     <div>
+      <p>
+        The critic can approve a picture where nothing changed. All four rules say what must
+        not happen, and none of them asks whether the pond is there. I gave it an untouched
+        picture and it scored 100%. A rule that looks for the water comes next.
+      </p>
       <p>
         Nobody has compared its pictures with a dam that was really built. That’s the next
         test, and until then these are drawings of what’s possible, not forecasts.
